@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+
+html, body {
+  /* This is the key property: it clips (hides) any content that overflows the element's width */
+  overflow-x: hidden; 
+
+  /* Optional: This can help ensure content doesn't exceed 100% of the viewport width */
+  max-width: 100%;
+}
+
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020617; /* slate-950 */
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(203, 185, 244, 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.9);
+}
