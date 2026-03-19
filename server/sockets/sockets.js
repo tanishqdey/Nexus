@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import { Server } from "socket.io"
 import jwt from "jsonwebtoken"
 import { chatHandler } from "../sockets/chatHandler.sockets.js"
-import { DbConnect } from "./src/database/dbConnection.js";
+import { DbConnect } from "../src/database/dbConnection.js";
 
 
 const server = http.createServer(app)
