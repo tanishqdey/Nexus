@@ -16,10 +16,10 @@ const chatUI = () => {
     useEffect(() => {
 
         async function fetchUI() {
-            const API_URL = import.meta.env.VITE_SERVER_PORT;
+            const API_URL = import.meta.env.VITE_Backend_Url;
 
 
-            const res = await fetch(`http://localhost:${API_URL}/api/chatUI/conversations/${userId}`, {
+            const res = await fetch(`${API_URL}/api/chatUI/conversations/${userId}`, {
                 method: "GET",
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -28,12 +28,12 @@ const chatUI = () => {
             })
 
             const data = await res.json()
-            console.log(data)
+            // console.log(data)
             SetConvoData(data.data)
         }
         fetchUI()
 
-        console.log(convoData)
+        // console.log(convoData)
 
     }, [])
 

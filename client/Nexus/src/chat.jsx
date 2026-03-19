@@ -34,10 +34,10 @@ const chat = () => {
 
         // fetch old messages
         async function fetchMessages() {
-            const API_URL = import.meta.env.VITE_SERVER_PORT
+            const API_URL = import.meta.env.VITE_Backend_Url
 
             const res = await fetch(
-                `http://localhost:${API_URL}/api/chat/messages/${chatReceiverId}`,
+                `${API_URL}/api/chat/messages/${chatReceiverId}`,
                 {
                     method: "GET",
                     headers: {
@@ -58,22 +58,6 @@ const chat = () => {
 
     }, [chatReceiverId])   // reload when chat changes
 
-    // below code was just for checking what I am getting from backend and db.
-
-    // useEffect(() => {
-    //     if (!socket) return;
-
-    //     socket.on("pvt_msg", msg => {
-    //         console.log("Received from server:", msg);   // ✅ STEP 3
-    //     });
-
-    //     return () => socket.off("pvt_msg");
-    // }, [socket]);
-
-    // useEffect(() => {
-    //     console.log("message updated : ", messages)
-    // }, [messages])
-
 
     // send message
     function sendMessage() {
@@ -84,7 +68,7 @@ const chat = () => {
             text: chat
         })
 
-        console.log("sending : ", chat)
+        //console.log("sending : ", chat)
 
         setChat("")
     }

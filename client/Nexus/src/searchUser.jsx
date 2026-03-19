@@ -23,9 +23,9 @@ const searchUser = () => {
 
         SetSearched(true)
 
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
-        const res = await fetch(`http://localhost:${API_URL}/api/searchUser/username`, {
+        const res = await fetch(`${API_URL}/api/searchUser/username`, {
             method: "POST",
             headers: {
                 Authorization: `Bearer ${token}`,
@@ -36,7 +36,7 @@ const searchUser = () => {
             }),
         });
         const data = await res.json()
-        console.log(data)
+        // console.log(data)
         SetUserName("")
         SetResults(data.data || [])
         SetResults2([])
@@ -50,13 +50,13 @@ const searchUser = () => {
 
     useEffect(() => {
         async function getAllGames() {
-            const API_URL = import.meta.env.VITE_SERVER_PORT;
+            const API_URL = import.meta.env.VITE_Backend_Url;
 
-            const res = await fetch(`http://localhost:${API_URL}/api/fetchGList/allGames`, {
+            const res = await fetch(`${API_URL}/api/fetchGList/allGames`, {
                 method: "GET"
             });
             const data = await res.json()
-            console.log(data)
+            // console.log(data)
             SetGames(data.data)
         }
         getAllGames()
@@ -71,10 +71,10 @@ const searchUser = () => {
         SetSearched(true)
 
         //console.log("sending",selectedGames)
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `http://localhost:${API_URL}/api/search/${myId}/gamesAndTags`,
+            `${API_URL}/api/search/${myId}/gamesAndTags`,
             {
                 method: "POST",
                 headers: {
@@ -96,7 +96,7 @@ const searchUser = () => {
         SetGlEdit(false)
     }
 
-    console.log(results2)
+    // console.log(results2)
 
     async function selectingGames() {
         SetGlChanging(false)
@@ -153,7 +153,7 @@ const searchUser = () => {
                     className="ml-5 mb-6 w-[10vw] md:w-[5vw] mt-6 bg-purple-600 text-white font-bold text-2xl py-1 md:py-2 md:px-4 rounded-2xl hover:bg-blue-700 transition duration-300 cursor-pointer"
                     data-id="8afeobrw"
                     onClick={findUser}
-                ><span class="material-symbols-outlined">
+                ><span className="material-symbols-outlined">
                         person_search
                     </span></button>
 
@@ -191,7 +191,7 @@ const searchUser = () => {
                         className="mb-5 md:mb-12 w-[25vw] md:w-[5vw] bg-orange-800 text-white font-bold text-2xl py-2 px-4 rounded-2xl hover:bg-blue-700 transition duration-300 cursor-pointer ml-[23vw] md:ml-0"
                         data-id="8afeobrw"
                         onClick={searchGamesAndTags}
-                    ><span class="material-symbols-outlined">
+                    ><span className="material-symbols-outlined">
                             person_search
                         </span></button>
 

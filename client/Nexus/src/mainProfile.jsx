@@ -54,10 +54,10 @@ const mainProfile = () => {
             }
 
 
-            const API_URL = import.meta.env.VITE_SERVER_PORT;
+            const API_URL = import.meta.env.VITE_Backend_Url;
 
 
-            const res = await fetch(`http://localhost:${API_URL}/api/profile/${userId}`, {
+            const res = await fetch(`${API_URL}/api/profile/${userId}`, {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
@@ -113,9 +113,9 @@ const mainProfile = () => {
 
     async function updateAbout() {
 
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
-        const updated = await fetch(`http://localhost:${API_URL}/api/about/${userId}/updateAbout`, {
+        const updated = await fetch(`${API_URL}/api/about/${userId}/updateAbout`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -135,7 +135,7 @@ const mainProfile = () => {
     const handleBtn = () => {
         SetDpChanging(true)
         SetDpEdit(true)
-        console.log("btn clicked")
+        // console.log("btn clicked")
     }
 
     async function updateDP() {
@@ -147,10 +147,10 @@ const mainProfile = () => {
         const formData = new FormData();
         formData.append("image", file);
 
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `http://localhost:${API_URL}/api/dp/${userId}/update-dp`,
+            `${API_URL}/api/dp/${userId}/update-dp`,
             {
                 method: "POST",
                 headers: {
@@ -177,10 +177,10 @@ const mainProfile = () => {
     }
 
     async function addingNewTag() {
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `http://localhost:${API_URL}/api/tags/${userId}/newTags`,
+            `${API_URL}/api/tags/${userId}/newTags`,
             {
                 method: "POST",
                 headers: {
@@ -208,10 +208,10 @@ const mainProfile = () => {
     }
 
     async function updateDesc() {
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `http://localhost:${API_URL}/api/desc/${userId}/updateDesc`,
+            `${API_URL}/api/desc/${userId}/updateDesc`,
             {
                 method: "POST",
                 headers: {
@@ -234,22 +234,22 @@ const mainProfile = () => {
 
     useEffect(() => {
         async function getAllGames() {
-            const API_URL = import.meta.env.VITE_SERVER_PORT;
+            const API_URL = import.meta.env.VITE_Backend_Url;
 
-            const res = await fetch(`http://localhost:${API_URL}/api/fetchGList/allGames`, {
+            const res = await fetch(`${API_URL}/api/fetchGList/allGames`, {
                 method: "GET"
             });
             const data = await res.json()
-            console.log(data)
+            // console.log(data)
             SetGames(data.data)
         }
         getAllGames()
 
         async function personalGl() {
-            const API_URL = import.meta.env.VITE_SERVER_PORT;
+            const API_URL = import.meta.env.VITE_Backend_Url;
 
             const res = await fetch(
-                `http://localhost:${API_URL}/api/personalgl/${userId}/fetchPGL`,
+                `${API_URL}/api/personalgl/${userId}/fetchPGL`,
                 {
                     method: "GET",
                     headers: {
@@ -259,7 +259,7 @@ const mainProfile = () => {
                 }
             )
             const data = await res.json()
-            console.log(data)
+            // console.log(data)
             SetPersonalGames(data.data)
         }
         personalGl()
@@ -281,10 +281,10 @@ const mainProfile = () => {
     async function savingGames() {
 
         //console.log("sending",selectedGames)
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `http://localhost:${API_URL}/api/saveGames/${userId}/personalGl`,
+            `${API_URL}/api/saveGames/${userId}/personalGl`,
             {
                 method: "PUT",
                 headers: {
@@ -301,7 +301,7 @@ const mainProfile = () => {
 
         // Refresh personal games (no extra reload needed, does automatically)
         const res2 = await fetch(
-            `http://localhost:${API_URL}/api/personalgl/${userId}/fetchPGL`,
+            `${API_URL}/api/personalgl/${userId}/fetchPGL`,
             {
                 method: "GET",
                 headers: {
@@ -321,10 +321,10 @@ const mainProfile = () => {
     }
 
     async function updateAch() {
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `http://localhost:${API_URL}/api/ach/${userId}/updateAch`,
+            `${API_URL}/api/ach/${userId}/updateAch`,
             {
                 method: "POST",
                 headers: {

@@ -11,9 +11,9 @@ const friends = () => {
     const token = localStorage.getItem("accessToken")
     const navigate = useNavigate()
 
-    const API_URL = import.meta.env.VITE_SERVER_PORT;
+    const API_URL = import.meta.env.VITE_Backend_Url;
     async function fetchFriends() {
-        const res = await fetch(`http://localhost:${API_URL}/api/friendsList/friends/${myId}`, {
+        const res = await fetch(`${API_URL}/api/friendsList/friends/${myId}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -35,8 +35,8 @@ const friends = () => {
     }, [])
 
     async function removeFriend(fid) {
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
-        const res = await fetch(`http://localhost:${API_URL}/api/removeFriend/${myId}`, {
+        const API_URL = import.meta.env.VITE_Backend_Url;
+        const res = await fetch(`${API_URL}/api/removeFriend/${myId}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",

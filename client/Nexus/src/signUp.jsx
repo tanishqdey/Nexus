@@ -36,10 +36,10 @@ const SignUp = () => {
         password
     }
 
-    const API_URL = import.meta.env.VITE_SERVER_PORT;
+    const API_URL = import.meta.env.VITE_Backend_Url;
 
 
-    const res = await fetch(`http://localhost:${API_URL}/api/user`,{
+    const res = await fetch(`${API_URL}/api/user`,{
         method : "POST",
         headers : {
             "content-type" : "application/json",

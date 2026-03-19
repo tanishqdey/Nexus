@@ -12,8 +12,10 @@ dotenv.config({
   path: '../.env'
 });
 
+const front_url = process.env.Frontend_Url
+
 const io = new Server(server, {
-    cors: { origin: "*" }
+    cors: { origin: `${front_url}` }
 })
 
 io.use((socket, next) => {

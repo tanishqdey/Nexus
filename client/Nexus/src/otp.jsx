@@ -10,9 +10,9 @@ const Otp = () => {
 
 
     async function SendOtp() {
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
-        const res = await fetch(`http://localhost:${API_URL}/api/sotp/sendOtp`, {
+        const res = await fetch(`${API_URL}/api/sotp/sendOtp`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -39,9 +39,9 @@ const Otp = () => {
 
 
     async function verifyOtp() {
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
-        const res = await fetch(`http://localhost:${API_URL}/api/votp/verifyOtp`, {
+        const res = await fetch(`${API_URL}/api/votp/verifyOtp`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",

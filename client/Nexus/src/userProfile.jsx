@@ -42,10 +42,10 @@ const userProfile = () => {
             }
 
 
-            const API_URL = import.meta.env.VITE_SERVER_PORT;
+            const API_URL = import.meta.env.VITE_Backend_Url;
 
 
-            const res = await fetch(`http://localhost:${API_URL}/api/userProfile/${userId}`, {
+            const res = await fetch(`${API_URL}/api/userProfile/${userId}`, {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
@@ -86,9 +86,9 @@ const userProfile = () => {
 
         async function isAlreadyFriend() {
 
-            const API_URL = import.meta.env.VITE_SERVER_PORT;
+            const API_URL = import.meta.env.VITE_Backend_Url;
 
-            const res = await fetch(`http://localhost:${API_URL}/api/checkFriend/isAlreadyFriend/${myId}`, {
+            const res = await fetch(`${API_URL}/api/checkFriend/isAlreadyFriend/${myId}`, {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
@@ -110,10 +110,10 @@ const userProfile = () => {
         isAlreadyFriend()
 
         async function personalGl() {
-            const API_URL = import.meta.env.VITE_SERVER_PORT;
+            const API_URL = import.meta.env.VITE_Backend_Url;
 
             const res = await fetch(
-                `http://localhost:${API_URL}/api/usergl/${userId}/fetchUGL`,
+                `${API_URL}/api/usergl/${userId}/fetchUGL`,
                 {
                     method: "POST",
                     headers: {
@@ -149,10 +149,10 @@ const userProfile = () => {
     const createdIdAt = formatFullDate(createdAt)
 
     async function friendRequestSend() {
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
 
-        const res = await fetch(`http://localhost:${API_URL}/api/frs/friendRequestSend`, {
+        const res = await fetch(`${API_URL}/api/frs/friendRequestSend`, {
             method: "POST",
             headers: {
                 "content-type": "application/json",

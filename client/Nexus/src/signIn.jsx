@@ -11,17 +11,17 @@ const signIn = () => {
   
   const handleSubmit = async (e)=>{
     e.preventDefault()
-    console.log("submit clicked")
+    // console.log("submit clicked")
 
     const userData = {
         email,
         password
     }
 
-    const API_URL = import.meta.env.VITE_SERVER_PORT;
+    const API_URL = import.meta.env.VITE_Backend_Url;
 
 
-    const res = await fetch(`http://localhost:${API_URL}/api/auth/login`,{
+    const res = await fetch(`${API_URL}/api/auth/login`,{
         method : "POST",
         headers : {
             "content-type" : "application/json",
@@ -31,7 +31,7 @@ const signIn = () => {
 
     const data = await res.json();
     
-    console.log(data);
+    // console.log(data);
 
     if(!res.ok){
       SetNotification("Wrong Password or E-mail entered !");

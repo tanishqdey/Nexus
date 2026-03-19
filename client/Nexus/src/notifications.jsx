@@ -14,10 +14,10 @@ const notifications = () => {
 
     async function fetchUserData() {
 
-            const API_URL = import.meta.env.VITE_SERVER_PORT;
+            const API_URL = import.meta.env.VITE_Backend_Url;
 
 
-            const res = await fetch(`http://localhost:${API_URL}/api/friendRequests/notifications/${myId}`, {
+            const res = await fetch(`${API_URL}/api/friendRequests/notifications/${myId}`, {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
@@ -41,12 +41,12 @@ const notifications = () => {
 
     async function acceptFR(userId) {
 
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
         const senderId = userId;
 
 
-        const res = await fetch(`http://localhost:${API_URL}/api/acceptFriendRequest/afr/${myId}`, {
+        const res = await fetch(`${API_URL}/api/acceptFriendRequest/afr/${myId}`, {
             method: "POST",
             headers: {
                 "content-type": "application/json",
@@ -58,7 +58,7 @@ const notifications = () => {
             })
         })
         const data = res.json()
-        console.log(data)
+        // console.log(data)
 
         setNotification("Friend Request Accepted !");
 
@@ -75,12 +75,12 @@ const notifications = () => {
 
     async function rejectFR(userId) {
 
-        const API_URL = import.meta.env.VITE_SERVER_PORT;
+        const API_URL = import.meta.env.VITE_Backend_Url;
 
         const senderId = userId;
 
 
-        const res = await fetch(`http://localhost:${API_URL}/api/rejectFriendRequest/rfr/${myId}`, {
+        const res = await fetch(`${API_URL}/api/rejectFriendRequest/rfr/${myId}`, {
             method: "POST",
             headers: {
                 "content-type": "application/json",
@@ -92,7 +92,7 @@ const notifications = () => {
             })
         })
         const data = res.json()
-        console.log(data)
+        // console.log(data)
 
         setNotification("Friend Request Rejected !");
 
