@@ -1,9 +1,8 @@
 import mongoose from "mongoose";
-import {DB_NAME} from "../constants.js"
 
 const DbConnect = async()=>{
 try{
- const connectionDetails = await mongoose.connect(`${process.env.MONGODB_URI}/${DB_NAME}`)
+ const connectionDetails = await mongoose.connect(process.env.MONGODB_URI)
 
 if(connectionDetails){
     console.log("MongoDb connected successfully !")
