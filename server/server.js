@@ -72,7 +72,7 @@ app.use("/api/search",SearchGamesAndTags)
 app.use("/api/removeFriend",RemoveFriend)
 
 
-DbConnect()
+// DbConnect()
 /*.then(()=>{
     app.listen(process.env.PORT || 5000 , ()=>{
         console.log(`Server running at port : ${process.env.PORT || 5000}`)
