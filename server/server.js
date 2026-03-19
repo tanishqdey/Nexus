@@ -1,7 +1,7 @@
 import express from "express";
 // import dotenv from 'dotenv';
 import cors from "cors";
-import { DbConnect } from "./src/database/dbConnection.js";
+// import { DbConnect } from "./src/database/dbConnection.js";
 import SearchUser from "./src/routes/userFind.routes.js";
 import ViewUserProfile from "./src/routes/userProfile.routes.js"
 import userRoute from "./src/routes/createUserRoute.routes.js";
