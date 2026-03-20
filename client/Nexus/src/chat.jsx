@@ -20,9 +20,9 @@ const chat = () => {
     const bottomRef = useRef(null); // just for auto-scroll
 
     useEffect(() => {
-
+        const API_URL = import.meta.env.VITE_Backend_Url
         // connect socket
-        const newSocket = io("http://localhost:4000", {
+        const newSocket = io(`${API_URL}`, {
             auth: { token }
         })
         setSocket(newSocket)
