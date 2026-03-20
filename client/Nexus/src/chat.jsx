@@ -9,6 +9,7 @@ const chat = () => {
     const myUserName = localStorage.getItem("username")
     const token = localStorage.getItem("accessToken")
     const myId = localStorage.getItem("userId")
+    const chatPartner = localStorage.getItem("chatPartnerId")
     const chatPartnerAvatar = localStorage.getItem("chatPartnerAvatar")
     const chatPartnerUserName = localStorage.getItem("chatPartnerUserName")
     const avatarUrl = localStorage.getItem("avatarUrl")
@@ -36,7 +37,7 @@ const chat = () => {
             const API_URL = import.meta.env.VITE_Backend_Url
 
             const res = await fetch(
-                `${API_URL}/api/chat/messages/${chatReceiverId}`,
+                `${API_URL}/api/chat/messages/${chatPartner}`,
                 {
                     method: "GET",
                     headers: {
@@ -55,7 +56,7 @@ const chat = () => {
             newSocket.disconnect()
         }
 
-    }, [chatReceiverId])   // reload when chat changes
+    }, [chatPartner])   // reload when chat changes
 
 
     // send message

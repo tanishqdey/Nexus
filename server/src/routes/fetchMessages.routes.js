@@ -7,9 +7,9 @@ import { verifyJWT } from "../middlewares/jwtAuth.js";
 
 const router = express.Router()
 
-router.get("/messages/:chatReceiver", verifyJWT , async (req, res) => {
+router.get("/messages/:chatPartner", verifyJWT , async (req, res) => {
     try {
-        const otherId = req.params.chatReceiver
+        const otherId = req.params.chatPartner
         const myId = req.user._id
 
         const messages = await Message.find({
