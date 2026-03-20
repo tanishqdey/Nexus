@@ -275,7 +275,9 @@ const userProfile = () => {
                                 className="px-2 py-1 bg-violet-800 rounded-xl text-sm cursor-pointer"
                                 data-id="8k0iqni4"
                                 onClick={() => {
-                                    localStorage.setItem("chatReceiver", userId)
+                                    localStorage.setItem("chatPartner", userId)
+                                    localStorage.setItem("chatPartnerUserName", userName)
+                                    localStorage.setItem("chatPartnerAvatar", avatar)
                                     navigate(`/chat/${myId}`)
                                 }}
                             >

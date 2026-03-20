@@ -177,7 +177,9 @@ const friends = () => {
                                     className="px-3 py-1 bg-gray-800 rounded-xl w-[13vw] md:w-[4vw] text-sm text-bold md:mt-[10vh] hover:bg-blue-700 cursor-pointer ml-3 mdd:ml-0"
                                     data-id="8k0iqni4"
                                     onClick={() => {
-                                        localStorage.setItem("chatReceiver", e._id)
+                                        localStorage.setItem("chatPartner", e._id)
+                                        localStorage.setItem("chatPartnerUserName", e.userName)
+                                        localStorage.setItem("chatPartnerAvatar", e.avatar)
                                         navigate(`/chat/${myId}`)
                                     }}
                                 >

@@ -192,8 +192,8 @@ const chatUI = () => {
                                 className="glass-card px-3 py-2 bg-gray-800 rounded-xl w-fit text-sm text-bold mt-[2vh] md:mt-[4vh] cursor-pointer"
                                 data-id="8k0iqni4"
                                 onClick={() => {
-                                    localStorage.setItem("chatReceiver", e._id)
-                                    localStorage.setItem("chatPartner", e.userName)
+                                    localStorage.setItem("chatPartner", e._id)
+                                    localStorage.setItem("chatPartnerUserName", e.userName)
                                     localStorage.setItem("chatPartnerAvatar", e.avatar)
                                     navigate(`/chat/${userId}`)
                                 }}
