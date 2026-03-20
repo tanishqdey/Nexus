@@ -14,17 +14,14 @@ const friends = () => {
     const API_URL = import.meta.env.VITE_Backend_Url;
     async function fetchFriends() {
         const res = await fetch(`${API_URL}/api/friendsList/friends/${myId}`, {
-            method: "POST",
+            method: "GET",
             headers: {
                 "Content-Type": "application/json",
             },
             cache: "no-store",
-            body: JSON.stringify({
-                myId: myId
-            }),
         })
         const data = await res.json()
-        //console.log(data.data)
+        console.log(data.data)
         SetResult(data.data)
     }
 
@@ -111,7 +108,7 @@ const friends = () => {
                                     data-id="rnj2motw"
                                 >
                                     <img
-                                        src={e.avatar?.url || sampleLogo}
+                                        src={e.avatar || sampleLogo}
                                         alt='profile'
                                         className='w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center md:mb-0 md:mr-6 md:ml-6'
                                     />
