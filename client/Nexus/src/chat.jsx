@@ -133,19 +133,6 @@ const chat = () => {
                             </span>
                         </a>
                         <a
-                            href="#"
-                            className="nav-item flex items-center p-3 rounded-lg transition-all duration-200"
-                            data-id="bby7ag0w"
-                        >
-                            <i
-                                className="fas fa-users text-xl md:text-lg w-8 text-center md:mr-3"
-                                data-id="u0si62jt"
-                            />
-                            <span className="hidden md:block" data-id="v7q18vyq">
-                                Community
-                            </span>
-                        </a>
-                        <a
                             href={`/friends/${myId}`}
                             className="nav-item flex items-center p-3 rounded-lg transition-all duration-200"
                             data-id="5qmzh32r"

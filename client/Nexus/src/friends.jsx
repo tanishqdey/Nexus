@@ -21,7 +21,7 @@ const friends = () => {
             cache: "no-store",
         })
         const data = await res.json()
-        console.log(data.data)
+        // console.log(data.data)
         SetResult(data.data)
     }
 
