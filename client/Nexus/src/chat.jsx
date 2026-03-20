@@ -9,7 +9,7 @@ const chat = () => {
     const myUserName = localStorage.getItem("username")
     const token = localStorage.getItem("accessToken")
     const myId = localStorage.getItem("userId")
-    const chatPartner = localStorage.getItem("chatPartnerId")
+    const chatPartner = localStorage.getItem("chatPartner")
     const chatPartnerAvatar = localStorage.getItem("chatPartnerAvatar")
     const chatPartnerUserName = localStorage.getItem("chatPartnerUserName")
     const avatarUrl = localStorage.getItem("avatarUrl")
