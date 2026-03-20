@@ -64,7 +64,7 @@ const chat = () => {
         if (!chat.trim() || !socket) return
 
         socket.emit("pvt_msg", {
-            to: chatReceiverId,
+            to: chatPartner,
             text: chat
         })
 
