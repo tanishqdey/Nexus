@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { io } from "socket.io-client";
 import { useRef } from "react";
 import sampleLogo from "../src/assets/Sample_logo.png"
+import Sidebar from './sideBar_navigation';
 
 
 const chat = () => {
@@ -107,105 +108,14 @@ const chat = () => {
                 className="w-20 md:w-64 h-screen bg-black border-r border-gray-800 fixed z-50 transition-all duration-300"
                 data-id="v3ect6kd"
             >
-                <div className="flex flex-col h-full" data-id="gw037s46">
-                    {/* Logo */}
-                    <div className="p-4 border-b border-gray-800" data-id="y82bm01s">
-                        <h1
-                            className="text-sm md:text-2xl font-bold gradient-text text-center md:text-left"
-                            data-id="8ry567d5"
-                        >
-                            NEXUS
-                        </h1>
-                    </div>
-                    {/* Navigation Items */}
-                    <nav className="flex-1 p-2 space-y-1 mt-4" data-id="admv21qb">
-                        <a
-                            href={`/profile/${myId}`}
-                            className="nav-item flex items-center p-3 rounded-lg transition-all duration-200"
-                            data-id="phyik42y"
-                        >
-                            <i
-                                className="fas fa-user-circle text-xl md:text-lg w-8 text-center md:mr-3"
-                                data-id="k7ko07c2"
-                            />
-                            <span className="hidden md:block" data-id="8kb4vag1">
-                                Profile
-                            </span>
-                        </a>
-                        <a
-                            href={`/friends/${myId}`}
-                            className="nav-item flex items-center p-3 rounded-lg transition-all duration-200"
-                            data-id="5qmzh32r"
-                        >
-                            <i
-                                className="fas fa-user-friends text-xl md:text-lg w-8 text-center md:mr-3"
-                                data-id="zspm5lc2"
-                            />
-                            <span className="hidden md:block" data-id="dbe6nfhb">
-                                Friends
-                            </span>
-                        </a>
-                        <a
-                            href={`/notifications/${myId}`}
-                            className="nav-item flex items-center p-3 rounded-lg transition-all duration-200"
-                            data-id="5qmzh32r"
-                        >
-                            <span class="material-symbols-outlined mr-[16px] ml-[4px]">
-                                notifications
-                            </span>
-                            <span className="hidden md:block" data-id="dbe6nfhb">
-                                Notifications
-                            </span>
-                        </a>
-                        <a
-                            href={`/chatUI/${myId}`}
-                            className="nav-item active flex items-center p-3 rounded-lg transition-all duration-200"
-                            data-id="skeabjg6"
-                        >
-                            <i
-                                className="fas fa-comment-alt text-xl md:text-lg w-8 text-center md:mr-3"
-                                data-id="mttuxnq6"
-                            />
-                            <span className="hidden md:block" data-id="9yi59tjp">
-                                Chat
-                            </span>
-                        </a>
-                        <a
-                            href="/searchUser"
-                            className="nav-item flex items-center p-3 rounded-lg transition-all duration-200"
-                            data-id="phyik42y"
-                        >
-                            <span class="material-symbols-outlined">
-                                person_search
-                            </span>
-                            <span className="ml-4 hidden md:block" data-id="8kb4vag1">
-                                Search People
-                            </span>
-                        </a>
-                    </nav>
-                    {/* User Profile Mini */}
-                    <div className="p-4 border-t border-gray-800 mt-auto" data-id="6nvqvu9o">
-                        <div className="flex items-center" data-id="6sfs4kmk">
-                            <div
-                                className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center"
-                                data-id="deqha12s"
-                            >
-                                <img src={avatarUrl || sampleLogo} alt='profile' onError={(e) => (e.target.src = sampleLogo)} className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center" />
-                                {/* <i className="fas fa-user text-lg" data-id="osuzp04r" /> */}
-                            </div>
-                            <div className="ml-3 hidden md:block" data-id="tqtbhjaj">
-                                <p className="font-medium" data-id="xs8iq1ac">
-                                    {myUserName}
-                                </p>
-                                <p className="text-xs text-gray-400" data-id="z78r4voq">
-                                    Premium Member
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+                <Sidebar
+                    myId={myId}
+                    myUserName={myUserName}
+                    avatarUrl={avatarUrl}
+                    sampleLogo={sampleLogo}
+                />
             </div>
+            
             <div className="flex-1 ml-14 md:ml-20 md:ml-64 p-6 relative" data-id="98kjscl1">
                 <div className="flex items-center ml-5 mb-5" data-id="6sfs4kmk">
                     <div

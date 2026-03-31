@@ -28,6 +28,16 @@ import updateAch from "./src/routes/updateAch.routes.js"
 import chatUI from "./src/routes/chatUI.routes.js"
 import SearchGamesAndTags from "./src/routes/searchGamesAndTags.routes.js"
 import RemoveFriend from "./src/routes/removeFriend.routes.js"
+import createGuild from "./src/routes/createGuild.routes.js"
+import myGuilds from "./src/routes/myGuilds.routes.js"
+import fetchGuildData from "./src/routes/fetchGuildData.routes.js"
+import leaveGuild from "./src/routes/leaveGuild.routes.js"
+import changeGuildName from "./src/routes/changeGuildName.routes.js"
+import changeGuildLogo from "./src/routes/changeGuildLogo.routes.js"
+import removeMemeber from "./src/routes/removeMember.routes.js"
+import addMembers from "./src/routes/addMembers.routes.js"
+import makeAdmins from "./src/routes/makeAdmins.routes.js"
+import fetchGuildMsg from "./src/routes/fetchGuildMessages.routes.js"
 
 
 /* dotenv.config({
@@ -70,6 +80,16 @@ app.use("/api/ach",updateAch)
 app.use("/api/chatUI",chatUI)
 app.use("/api/search",SearchGamesAndTags)
 app.use("/api/removeFriend",RemoveFriend)
+app.use("/api/guildForm",createGuild)
+app.use("/api/guilds",myGuilds)
+app.use("/api/fetchGuild",fetchGuildData)
+app.use("/api/exit",leaveGuild)
+app.use("/api/change",changeGuildName)
+app.use("/api/change",changeGuildLogo)
+app.use("/api/remove",removeMemeber)
+app.use("/api/addMembers",addMembers)
+app.use("/api/admins",makeAdmins)
+app.use("/api/guildChat",fetchGuildMsg)
 
 
 // DbConnect()

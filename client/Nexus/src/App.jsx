@@ -11,7 +11,9 @@ import Friends from "./friends.jsx"
 import Chat from "./chat.jsx"
 import ChatUI from "./chatUI.jsx";
 import Features from "./features.jsx"
-
+import GuildList from "./guildList.jsx";
+import GuildUi from "./guildUi.jsx"
+import GuildChat from "./guildChat.jsx"
 
 
 const App = () => {
@@ -29,6 +31,9 @@ const App = () => {
       <Route path="/chat/:id" element={<Chat />} />
       <Route path="/chatUI/:id" element={<ChatUI />} />
       <Route path="/explore/features" element={<Features />} />
+      <Route path="/guildList/:id" element={<GuildList />} />
+      <Route path="/guildData/:gid" element={<GuildUi />} />
+      <Route path="/guildChat/:gid" element={<GuildChat />} />
     </Routes>
     
   )

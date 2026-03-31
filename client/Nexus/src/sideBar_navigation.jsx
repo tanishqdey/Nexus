@@ -78,6 +78,20 @@ const Sidebar = ({ myId, myUserName, avatarUrl, sampleLogo }) => {
                     </span>
                 </NavLink>
 
+                <NavLink
+                    to={`/guildList/${myId}`}
+                    className={({ isActive }) =>
+                        `nav-item flex items-center p-3 rounded-lg transition-all duration-200 ${isActive ? "active" : ""}`
+                    }
+                >
+                    <span className="material-symbols-outlined">
+                        family_group
+                    </span>
+                    <span className="ml-4 hidden md:block">
+                        Guild
+                    </span>
+                </NavLink>
+
             </nav>
 
             {/* User Profile Mini */}
