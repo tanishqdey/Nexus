@@ -9,7 +9,16 @@ const router = express.Router();
 
 router.post("/user", async (req, res) => {
   try {
-    const newUser = await User.create(req.body);
+    const { email } = req.body ;
+    const { userData } = req.body ;
+    const alreadyUserEmail = await User.findOne(email);
+
+    if(alreadyUserEmail){
+      return res
+        .status(409)
+        .json(new ApiError(409,"User already exists ."))
+    }
+    const newUser = await User.create(userData);
 
     // CREATE JWT TOKEN
         const accessToken = jwt.sign(

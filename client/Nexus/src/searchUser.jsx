@@ -25,6 +25,8 @@ const searchUser = () => {
 
         const API_URL = import.meta.env.VITE_Backend_Url;
 
+        console.log("Searching : ",username)
+
         const res = await fetch(`${API_URL}/api/searchUser/username`, {
             method: "POST",
             headers: {
@@ -36,7 +38,7 @@ const searchUser = () => {
             }),
         });
         const data = await res.json()
-        // console.log(data)
+        console.log(data)
         SetUserName("")
         SetResults(data.data || [])
         SetResults2([])

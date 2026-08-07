@@ -8,10 +8,10 @@ import mongoose from "mongoose";
 
 const router = express.Router()
 
-router.post("/username",verifyJWT, async (req, res) => {
+router.post("/username", verifyJWT, async (req, res) => {
     try {
 
-        const {searchedUsername} = req.body
+        const { searchedUsername } = req.body
         const currentUserId = new mongoose.Types.ObjectId(req.user._id)
 
         const users = await User.aggregate([
@@ -36,19 +36,19 @@ router.post("/username",verifyJWT, async (req, res) => {
         if (users) {
             return res
                 .status(201)
-                .json(new ApiResponse(201,users,"Users found successfully !"))
+                .json(new ApiResponse(201, users, "Users found successfully !"))
         }
-        else{
+        else {
             return res
                 .status(404)
-                .json(new ApiError(404,"No user found !"))
+                .json(new ApiError(404, "No user found !"))
         }
 
     }
     catch {
         return res
             .status(500)
-            .json(new ApiError(500,"Server caused error !"))
+            .json(new ApiError(500, "Server caused error !"))
 
     }
 })

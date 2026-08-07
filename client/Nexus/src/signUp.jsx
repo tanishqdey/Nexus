@@ -44,7 +44,10 @@ const SignUp = () => {
         headers : {
             "content-type" : "application/json",
         },
-        body : JSON.stringify(userData)
+        body : JSON.stringify({
+          userData : userData,
+          email : email
+        })
     })
 
     const data = await res.json();
