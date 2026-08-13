@@ -7,7 +7,7 @@ import mongoose from "mongoose";
 
 const router = express.Router()
 
-router.get("/conversations/:userId", verifyJWT, async (req, res) => {
+router.get("/conversations", verifyJWT, async (req, res) => {
     try {
         const userId = new mongoose.Types.ObjectId(req.user._id);
 

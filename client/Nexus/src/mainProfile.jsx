@@ -3,8 +3,6 @@ import sampleLogo from "../src/assets/Sample_logo.png"
 import Sidebar from './sideBar_navigation.jsx'
 
 const mainProfile = () => {
-
-    const userId = localStorage.getItem("userId")
     const token = localStorage.getItem("accessToken")
     const myUserName = localStorage.getItem("username")
     const avatarUrl = localStorage.getItem("avatarUrl")
@@ -57,10 +55,11 @@ const mainProfile = () => {
             const API_URL = import.meta.env.VITE_Backend_Url;
 
 
-            const res = await fetch(`${API_URL}/api/profile/${userId}`, {
+            const res = await fetch(`${API_URL}/api/profile/me`, {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
+                    Authorization : `Bearer ${token}`
                 },
                 body: JSON.stringify(userData)
             })
@@ -115,10 +114,11 @@ const mainProfile = () => {
 
         const API_URL = import.meta.env.VITE_Backend_Url;
 
-        const updated = await fetch(`${API_URL}/api/about/${userId}/updateAbout`, {
+        const updated = await fetch(`${API_URL}/api/about/updateAbout`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
+                Authorization : `Bearer ${token}`
             },
             body: JSON.stringify({
                 updatedAbout: updatedAbout
@@ -150,7 +150,7 @@ const mainProfile = () => {
         const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `${API_URL}/api/dp/${userId}/update-dp`,
+            `${API_URL}/api/dp/update-dp`,
             {
                 method: "POST",
                 headers: {
@@ -180,7 +180,7 @@ const mainProfile = () => {
         const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `${API_URL}/api/tags/${userId}/newTags`,
+            `${API_URL}/api/tags/newTags`,
             {
                 method: "POST",
                 headers: {
@@ -211,7 +211,7 @@ const mainProfile = () => {
         const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `${API_URL}/api/desc/${userId}/updateDesc`,
+            `${API_URL}/api/desc/updateDesc`,
             {
                 method: "POST",
                 headers: {
@@ -249,7 +249,7 @@ const mainProfile = () => {
             const API_URL = import.meta.env.VITE_Backend_Url;
 
             const res = await fetch(
-                `${API_URL}/api/personalgl/${userId}/fetchPGL`,
+                `${API_URL}/api/personalgl/fetchPGL`,
                 {
                     method: "GET",
                     headers: {
@@ -284,7 +284,7 @@ const mainProfile = () => {
         const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `${API_URL}/api/saveGames/${userId}/personalGl`,
+            `${API_URL}/api/saveGames/personalGl`,
             {
                 method: "PUT",
                 headers: {
@@ -301,7 +301,7 @@ const mainProfile = () => {
 
         // Refresh personal games (no extra reload needed, does automatically)
         const res2 = await fetch(
-            `${API_URL}/api/personalgl/${userId}/fetchPGL`,
+            `${API_URL}/api/personalgl/fetchPGL`,
             {
                 method: "GET",
                 headers: {
@@ -324,7 +324,7 @@ const mainProfile = () => {
         const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `${API_URL}/api/ach/${userId}/updateAch`,
+            `${API_URL}/api/ach/updateAch`,
             {
                 method: "POST",
                 headers: {

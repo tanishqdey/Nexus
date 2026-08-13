@@ -6,7 +6,7 @@ import express from "express"
 
 const router = express.Router()
 
-router.post("/:userId/updateAch", verifyJWT, async (req, res) => {
+router.post("/updateAch", verifyJWT, async (req, res) => {
     try {
         const userId = req.user._id
         const { updatedAch } = req.body

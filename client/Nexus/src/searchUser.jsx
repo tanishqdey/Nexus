@@ -25,7 +25,7 @@ const searchUser = () => {
 
         const API_URL = import.meta.env.VITE_Backend_Url;
 
-        console.log("Searching : ",username)
+        //console.log("Searching : ",username)
 
         const res = await fetch(`${API_URL}/api/searchUser/username`, {
             method: "POST",
@@ -38,7 +38,7 @@ const searchUser = () => {
             }),
         });
         const data = await res.json()
-        console.log(data)
+        //console.log(data)
         SetUserName("")
         SetResults(data.data || [])
         SetResults2([])
@@ -76,7 +76,7 @@ const searchUser = () => {
         const API_URL = import.meta.env.VITE_Backend_Url;
 
         const res = await fetch(
-            `${API_URL}/api/search/${myId}/gamesAndTags`,
+            `${API_URL}/api/search/gamesAndTags`,
             {
                 method: "POST",
                 headers: {
@@ -84,7 +84,7 @@ const searchUser = () => {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    searchGames: selectedGames,
+                    searchGames: selectedGames.length > 0 ? selectedGames : [],
                     searchTags: tags ? [tags] : []
                 })
             }

@@ -2,11 +2,12 @@ import { Guild } from "../models/guild.models.js"
 import { ApiError } from "../utils/ApiError.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 import express from "express"
+import { verifyJWT } from "../middlewares/jwtAuth.js"
 
 const router = express.Router()
-router.get("/myGuilds/:myId",async(req,res)=>{
+router.get("/myGuilds",async(req,res)=>{
     try{
-    const {myId} = req.params
+    const myId = req.user._id
 
     const myGuilds = await Guild.find({
         members : myId

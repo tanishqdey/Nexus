@@ -19,7 +19,7 @@ const chatUI = () => {
             const API_URL = import.meta.env.VITE_Backend_Url;
 
 
-            const res = await fetch(`${API_URL}/api/chatUI/conversations/${userId}`, {
+            const res = await fetch(`${API_URL}/api/chatUI/conversations`, {
                 method: "GET",
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -195,7 +195,7 @@ const chatUI = () => {
                                     localStorage.setItem("chatPartner", e._id)
                                     localStorage.setItem("chatPartnerUserName", e.userName)
                                     localStorage.setItem("chatPartnerAvatar", e.avatar)
-                                    navigate(`/chat/${userId}`)
+                                    navigate(`/chat`)
                                 }}
                             >
                                 <div>

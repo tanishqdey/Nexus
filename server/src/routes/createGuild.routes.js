@@ -7,11 +7,11 @@ import { upload } from "../middlewares/multer.js"
 import express from "express"
 
 const router = express.Router()
-router.post("/createGuild/:myId", verifyJWT, upload.single("guildDp"), async (req, res) => {
+router.post("/createGuild", verifyJWT, upload.single("guildDp"), async (req, res) => {
     try {
         const { guildName } = req.body
         const { members } = req.body
-        const { creator } = req.body
+        const creator = req.user._id
 
         if (!guildName || !members || !creator) {
             return res

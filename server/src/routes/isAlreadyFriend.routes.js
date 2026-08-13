@@ -2,16 +2,17 @@ import express from "express"
 import { ApiError } from "../utils/ApiError.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 import { User } from "../models/user.models.js"
+import { verifyJWT } from "../middlewares/jwtAuth.js"
 
 const router = express.Router()
 
-router.post("/isAlreadyFriend/:myId",async(req,res)=>{
+router.post("/isAlreadyFriend", verifyJWT , async(req,res)=>{
     try{
-    const { myId } = req.params
+    const myId = req.user._id
     const { userId } = req.body
 
-    console.log(myId)
-    console.log(userId)
+    //console.log(myId)
+    //console.log(userId)
 
     const user = await User.findById(myId)
 

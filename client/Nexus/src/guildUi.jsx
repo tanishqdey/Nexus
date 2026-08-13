@@ -68,10 +68,11 @@ const guildUi = () => {
 
         async function fetchFriends() {
             const API_URL = import.meta.env.VITE_Backend_Url;
-            const res = await fetch(`${API_URL}/api/friendsList/friends/${myId}`, {
+            const res = await fetch(`${API_URL}/api/friendsList/friends`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
+                    Authorization : `Bearer ${token}`
                 },
                 cache: "no-store"
             })
@@ -132,13 +133,12 @@ const guildUi = () => {
             },
             body: JSON.stringify({
                 guildId: guildId,
-                myId: myId
             }),
             cache: "no-store"
         })
         SetLcChanging(false)
         SetLcEdit(false)
-        navigate(`/guildList/${myId}`)
+        navigate(`/guildList`)
     }
 
     async function changeGn() {
@@ -155,7 +155,6 @@ const guildUi = () => {
                 Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({
-                guildId: guildId,
                 newGN: newGuildName
             }),
             cache: "no-store"
@@ -204,7 +203,6 @@ const guildUi = () => {
                 Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({
-                guildId: guildId,
                 id: removeId
             })
         })
@@ -241,8 +239,7 @@ const guildUi = () => {
             },
             body: JSON.stringify({
                 newMembers: selectedFriends,
-                members: members,
-                guildId: guildId
+                members: members
             })
         })
         SetRfChanging(false)
@@ -276,8 +273,7 @@ const guildUi = () => {
             },
             body: JSON.stringify({
                 admins: admins,
-                newAdmins: selectedAdmins,
-                guildId: guildId
+                newAdmins: selectedAdmins
             })
         })
         SetAdminChanging(false)

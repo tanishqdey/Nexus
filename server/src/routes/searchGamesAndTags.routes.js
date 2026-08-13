@@ -7,7 +7,7 @@ import mongoose from "mongoose"
 
 const router = express.Router()
 
-router.post("/:userId/gamesAndTags",verifyJWT,async (req, res) => {
+router.post("/gamesAndTags",verifyJWT,async (req, res) => {
     try {
         const { searchGames = [] } = req.body
         const { searchTags = [] } = req.body

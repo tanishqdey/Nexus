@@ -5,7 +5,7 @@ import { ApiResponse } from "../utils/ApiResponse.js"
 import { verifyJWT } from "../middlewares/jwtAuth.js"
 
 const router = express.Router()
-router.post("/:userId/newTags", verifyJWT, async (req, res) => {
+router.post("/newTags", verifyJWT, async (req, res) => {
     try {
         const { newTag } = req.body
         if (!newTag) {

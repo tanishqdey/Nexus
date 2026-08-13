@@ -9,23 +9,26 @@ router.post("/newGuildMembers/:guildId",verifyJWT, async (req, res) => {
     try {
         const { newMembers } = req.body
         const { members } = req.body
-        const { guildId } = req.body
+        const { guildId } = req.params
+
+        const userId = req.user._id
 
         if (!newMembers || !guildId) {
             return res
                 .status(404)
                 .json(new ApiError(404, "both needed !"))
         }
+
+        const guild = await Guild.findOne({_id : guildId , $or:[{creator : userId},{admins : userId}]})
+        
+        if(!guild){
+            return res
+                .status(403)
+                .json(new ApiError(403,"You are neither admin nor creator of the guild ."))
+        }
         else {
             const membersList = [...members,...newMembers]
-            const guild = await Guild.findByIdAndUpdate(guildId,{
-                members : membersList
-            })
-            if(!guild){
-                return res
-                    .status(404)
-                    .json(new ApiError(404,"Guild not found"))
-            }
+            await guild.updateOne({members : membersList})
             
             return res
                 .status(200)

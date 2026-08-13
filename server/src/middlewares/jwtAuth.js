@@ -1,22 +1,36 @@
-import jwt from "jsonwebtoken"
-import { ApiError } from "../utils/ApiError.js"
+import jwt from "jsonwebtoken";
+import { ApiError } from "../utils/ApiError.js";
 
 const verifyJWT = (req, res, next) => {
     try {
-        const token = req.header("Authorization")?.replace("Bearer ", "")
+        const authHeader = req.header("Authorization");
 
-        if (!token) {
-            return next(new ApiError(401, "No token provided"))
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+            return next(
+                new ApiError(401, "No valid authorization token provided")
+            );
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const token = authHeader.split(" ")[1];
 
-        req.user = decoded   // same as socket.user
-        next()
+        if (!token) {
+            return next(
+                new ApiError(401, "No authorization token provided")
+            );
+        }
+
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
+
+        req.user = decoded;
+
+        next();
 
     } catch (error) {
-        next(new ApiError(401, "Invalid token"))
+        next(new ApiError(401, "Invalid or expired token"));
     }
-}
+};
 
-export { verifyJWT }
+export { verifyJWT };

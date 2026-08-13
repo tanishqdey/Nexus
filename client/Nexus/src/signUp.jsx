@@ -59,7 +59,7 @@ const SignUp = () => {
       localStorage.setItem("userId",data.data.user._id)
       const userId = localStorage.getItem("userId")
       localStorage.setItem("accessToken", data.data.accessToken);
-      navigate(`/profile/${userId}`)
+      navigate(`/profile`)
 
     }
 

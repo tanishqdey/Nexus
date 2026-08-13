@@ -8,9 +8,9 @@ const router = express.Router()
 router.post("/leaveGuild/:guildId",verifyJWT,async(req,res)=>{
     try{
         const {guildId} = req.body
-        const {myId} = req.body
+        const myId = req.user._id
 
-        const guild = await Guild.findById(guildId)
+        const guild = await Guild.findOne({_id : guildId , members : myId})
 
         if(!guild){
             return res

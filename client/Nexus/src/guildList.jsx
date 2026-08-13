@@ -23,10 +23,11 @@ const guildList = () => {
 
     async function myGuilds() {
             const API_URL = import.meta.env.VITE_Backend_Url;
-            const res = await fetch(`${API_URL}/api/guilds/myGuilds/${myId}`, {
+            const res = await fetch(`${API_URL}/api/guilds/myGuilds`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
+                    Authorization : `Bearer ${token}`
                 },
                 cache: "no-store"
             })
@@ -39,10 +40,11 @@ const guildList = () => {
     useEffect(() => {
         async function fetchFriends() {
             const API_URL = import.meta.env.VITE_Backend_Url;
-            const res = await fetch(`${API_URL}/api/friendsList/friends/${myId}`, {
+            const res = await fetch(`${API_URL}/api/friendsList/friends`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
+                    Authorization : `Bearer ${token}`
                 },
                 cache: "no-store"
             })
@@ -86,10 +88,9 @@ const guildList = () => {
 
         formData.append("guildName", guildName);
         formData.append("members", JSON.stringify(selectedFriends));
-        formData.append("creator", myId);
         formData.append("guildDp", file);
 
-        const res = await fetch(`${API_URL}/api/guildForm/createGuild/${myId}`, {
+        const res = await fetch(`${API_URL}/api/guildForm/createGuild`, {
             method: "POST",
             headers: {
                 Authorization: `Bearer ${token}`

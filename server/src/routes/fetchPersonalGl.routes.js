@@ -7,7 +7,7 @@ import { verifyJWT } from "../middlewares/jwtAuth.js";
 
 const router = express.Router()
 
-router.get("/:userId/fetchPGL",verifyJWT,async (req,res)=>{
+router.get("/fetchPGL",verifyJWT,async (req,res)=>{
     try{
         const userId = req.user._id
         const user = await User.findById(userId)

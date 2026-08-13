@@ -5,28 +5,34 @@ import { verifyJWT } from "../middlewares/jwtAuth.js"
 import express from "express"
 
 const router = express.Router()
-router.post("/guildName/:guildId",verifyJWT,async(req,res)=>{
-    try{
-        const {guildId} = req.body
-        const {newGN} = req.body
+router.post("/guildName/:guildId", verifyJWT, async (req, res) => {
+    try {
+        const { guildId } = req.params
+        const { newGN } = req.body
 
-        const guild = await Guild.findByIdAndUpdate(guildId,{guildName : newGN})
+        const userId = req.user._id
 
-        if(!guild){
+        const guild = await Guild.findOne({ _id: guildId, $or: [{ creator: userId }, { admins: userId }] })
+
+        if (!guild) {
             return res
-                .status(404)
-                .json(new ApiError(404,"Guild not found"))
+                .status(403)
+                .json(new ApiError(403, "You are neither admin nor creator of the guild ."))
+        }
+        else {
+
+            await guild.updateOne({ guildName: newGN })
+            return res
+                .status(200)
+                .json(new ApiResponse(200, "GuildName changed successfully"))
         }
 
-        return res
-            .status(200)
-            .json(new ApiResponse(200,"GuildName changed successfully"))
     }
-    catch(error){
+    catch (error) {
         console.log(`changeGuildName Error : ${error}`)
         return res
             .status(500)
-            .json(new ApiError(500,`Server Error : ${error}`))
+            .json(new ApiError(500, `Server Error : ${error}`))
     }
 })
 export default router

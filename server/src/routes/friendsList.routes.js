@@ -2,12 +2,13 @@ import express from "express";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { User } from "../models/user.models.js";
+import { verifyJWT } from "../middlewares/jwtAuth.js";
 
 const router = express.Router();
 
-router.get("/friends/:myId", async (req, res) => {
+router.get("/friends", verifyJWT , async (req, res) => {
   try {
-    const { myId } = req.params;
+    const myId = req.user._id
 
     // Step 1: get current user
     const user = await User.findById(myId).select("friends");

@@ -88,10 +88,11 @@ const userProfile = () => {
 
             const API_URL = import.meta.env.VITE_Backend_Url;
 
-            const res = await fetch(`${API_URL}/api/checkFriend/isAlreadyFriend/${myId}`, {
+            const res = await fetch(`${API_URL}/api/checkFriend/isAlreadyFriend`, {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
+                    Authorization : `Bearer ${token}`
                 },
                 body: JSON.stringify({
                     userId: userId
@@ -117,7 +118,6 @@ const userProfile = () => {
                 {
                     method: "POST",
                     headers: {
-                        Authorization: `Bearer ${token}`,
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
@@ -156,9 +156,9 @@ const userProfile = () => {
             method: "POST",
             headers: {
                 "content-type": "application/json",
+                Authorization : `Bearer ${token}`
             },
             body: JSON.stringify({
-                senderId: myId,
                 receiverId: userId
             })
         })
@@ -278,7 +278,7 @@ const userProfile = () => {
                                     localStorage.setItem("chatPartner", userId)
                                     localStorage.setItem("chatPartnerUserName", userName)
                                     localStorage.setItem("chatPartnerAvatar", avatar)
-                                    navigate(`/chat/${myId}`)
+                                    navigate(`/chat}`)
                                 }}
                             >
                                 <span class="material-symbols-outlined">

@@ -7,7 +7,7 @@ import { ApiResponse } from "../utils/ApiResponse.js"
 
 const router = express.Router()
 
-router.put("/:userId/personalGl", verifyJWT, async (req, res) => {
+router.put("/personalGl", verifyJWT, async (req, res) => {
     try {
         if (!req.user) {
             return res

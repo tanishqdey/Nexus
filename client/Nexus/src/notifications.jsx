@@ -7,6 +7,7 @@ const notifications = () => {
     const myId = localStorage.getItem("userId")
     const myUsername = localStorage.getItem("username")
     const avatarUrl = localStorage.getItem("avatarUrl")
+    const token = localStorage.getItem("accessToken")
     //const [pageRefresher, setPageRefresher] = useState(0);
     const [notification, setNotification] = useState("");
 
@@ -17,15 +18,13 @@ const notifications = () => {
             const API_URL = import.meta.env.VITE_Backend_Url;
 
 
-            const res = await fetch(`${API_URL}/api/friendRequests/notifications/${myId}`, {
-                method: "POST",
+            const res = await fetch(`${API_URL}/api/friendRequests/notifications`, {
+                method: "GET",
                 headers: {
                     "content-type": "application/json",
+                    Authorization : `Bearer ${token}`
                 },
                 cache: "no-store",
-                body: JSON.stringify({
-                    receiverId: myId
-                })
             })
 
             const data = await res.json()
@@ -46,14 +45,14 @@ const notifications = () => {
         const senderId = userId;
 
 
-        const res = await fetch(`${API_URL}/api/acceptFriendRequest/afr/${myId}`, {
+        const res = await fetch(`${API_URL}/api/acceptFriendRequest/afr`, {
             method: "POST",
             headers: {
                 "content-type": "application/json",
+                Authorization : `Bearer ${token}`
             },
             cache: "no-store",
             body: JSON.stringify({
-                receiverId: myId,
                 senderId: senderId
             })
         })
@@ -80,14 +79,14 @@ const notifications = () => {
         const senderId = userId;
 
 
-        const res = await fetch(`${API_URL}/api/rejectFriendRequest/rfr/${myId}`, {
+        const res = await fetch(`${API_URL}/api/rejectFriendRequest/rfr`, {
             method: "POST",
             headers: {
                 "content-type": "application/json",
+                Authorization : `Bearer ${token}`
             },
             cache: "no-store",
             body: JSON.stringify({
-                receiverId: myId,
                 senderId: senderId
             })
         })

@@ -15,7 +15,7 @@ const Sidebar = ({ myId, myUserName, avatarUrl, sampleLogo }) => {
             <nav className="flex-1 p-2 space-y-1 mt-4">
 
                 <NavLink
-                    to={`/profile/${myId}`}
+                    to={`/profile`}
                     className={({ isActive }) =>
                         `nav-item flex items-center p-3 rounded-lg transition-all duration-200 ${isActive ? "active" : ""}`
                     }
@@ -27,7 +27,7 @@ const Sidebar = ({ myId, myUserName, avatarUrl, sampleLogo }) => {
                 </NavLink>
 
                 <NavLink
-                    to={`/friends/${myId}`}
+                    to={`/friends`}
                     className={({ isActive }) =>
                         `nav-item flex items-center p-3 rounded-lg transition-all duration-200 ${isActive ? "active" : ""}`
                     }
@@ -39,7 +39,7 @@ const Sidebar = ({ myId, myUserName, avatarUrl, sampleLogo }) => {
                 </NavLink>
 
                 <NavLink
-                    to={`/notifications/${myId}`}
+                    to={`/notifications`}
                     className={({ isActive }) =>
                         `nav-item flex items-center p-3 rounded-lg transition-all duration-200 ${isActive ? "active" : ""}`
                     }
@@ -53,7 +53,7 @@ const Sidebar = ({ myId, myUserName, avatarUrl, sampleLogo }) => {
                 </NavLink>
 
                 <NavLink
-                    to={`/chatUI/${myId}`}
+                    to={`/chatUI`}
                     className={({ isActive }) =>
                         `nav-item flex items-center p-3 rounded-lg transition-all duration-200 ${isActive ? "active" : ""}`
                     }
@@ -79,7 +79,7 @@ const Sidebar = ({ myId, myUserName, avatarUrl, sampleLogo }) => {
                 </NavLink>
 
                 <NavLink
-                    to={`/guildList/${myId}`}
+                    to={`/guildList`}
                     className={({ isActive }) =>
                         `nav-item flex items-center p-3 rounded-lg transition-all duration-200 ${isActive ? "active" : ""}`
                     }

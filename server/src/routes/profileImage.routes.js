@@ -5,6 +5,8 @@ import { upload } from "../middlewares/multer.js"
 
 const router = express.Router()
 
-router.post("/:userId/update-dp",upload.single("image"),verifyJWT,uploadProfileImage)
+// Middleware order matters , it executes left to right ... So verify first then upload
+
+router.post("/update-dp", verifyJWT , upload.single("image") , uploadProfileImage)
 
 export default router

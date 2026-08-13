@@ -5,7 +5,7 @@ import { ApiError } from "../utils/ApiError.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 
 const router = express.Router()
-router.post("/:userId/updateDesc",verifyJWT,async (req,res)=>{
+router.post("/updateDesc",verifyJWT,async (req,res)=>{
     try{
         const {updatedDescription} = req.body
         const userId = req.user._id

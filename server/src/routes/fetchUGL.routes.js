@@ -3,11 +3,10 @@ import { User } from "../models/user.models.js";
 import express from "express"
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { verifyJWT } from "../middlewares/jwtAuth.js";
 
 const router = express.Router()
 
-router.post("/:userId/fetchUGL",verifyJWT,async (req,res)=>{
+router.post("/:userId/fetchUGL",async (req,res)=>{
     try{
         const {userId} = req.body
         const user = await User.findById(userId)

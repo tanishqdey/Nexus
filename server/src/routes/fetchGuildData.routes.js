@@ -1,17 +1,22 @@
 import { Guild } from "../models/guild.models.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { verifyJWT } from "../middlewares/jwtAuth.js";
 import express from "express"
 
 const router = express.Router()
-router.get("/guildData/:guildId", async (req, res) => {
+router.get("/guildData/:guildId", verifyJWT , async (req, res) => {
     try {
         const { guildId } = req.params
 
-        const guildData = await Guild.findById(guildId).select("guildLogo.url guildName members creator admins").populate([
-            { path: "members", select: "userName avatar.url" },
+        const userId = req.user._id
+
+        // It will find guildData only if userId is a memeber of that guild 
+        const guildData = await Guild.findById({_id : guildId , members : userId}).select("guildLogo.url guildName members creator admins").populate([
+            { path: "members", select: "_id userName avatar.url" },
             { path: "creator", select: "userName" }
         ])
+
 
         if(!guildData){
             return res

@@ -22,16 +22,16 @@ const App = () => {
       <Route path="/" element={<Landing />} />
       <Route path="/SignUp" element={<SignUp />} />
       <Route path="/SignIn" element={<SignIn />} />
-      <Route path="/Profile/:id" element={<Profile />} />
+      <Route path="/Profile" element={<Profile />} />
       <Route path="/otp" element={<Otp />} />
       <Route path="/searchUser" element={<SearchUser />} />
       <Route path="/userProfile/:id" element={<UserProfile />} />
-      <Route path="/notifications/:id" element={<Notifications />} />
-      <Route path="/friends/:id" element={<Friends />} />
-      <Route path="/chat/:id" element={<Chat />} />
-      <Route path="/chatUI/:id" element={<ChatUI />} />
+      <Route path="/notifications" element={<Notifications />} />
+      <Route path="/friends" element={<Friends />} />
+      <Route path="/chat" element={<Chat />} />
+      <Route path="/chatUI" element={<ChatUI />} />
       <Route path="/explore/features" element={<Features />} />
-      <Route path="/guildList/:id" element={<GuildList />} />
+      <Route path="/guildList" element={<GuildList />} />
       <Route path="/guildData/:gid" element={<GuildUi />} />
       <Route path="/guildChat/:gid" element={<GuildChat />} />
     </Routes>

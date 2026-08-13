@@ -2,14 +2,15 @@ import express from 'express';
 import { User } from '../models/user.models.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ApiResponse } from '../utils/ApiResponse.js';
+import { verifyJWT } from '../middlewares/jwtAuth.js';
 
 const router = express.Router();
 
-router.post("/:userId/updateAbout", async (req,res)=>{
+router.post("/updateAbout", verifyJWT , async (req,res)=>{
     try{
         const {updatedAbout} = req.body;
-        console.log(req.body)
-        const userId = req.params.userId;
+        //console.log(req.body)
+        const userId = req.user._id;
 
         //console.log("BODY:", req.body);
         //console.log("DESC:", updatedDesc);

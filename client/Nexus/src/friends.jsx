@@ -13,10 +13,11 @@ const friends = () => {
 
     const API_URL = import.meta.env.VITE_Backend_Url;
     async function fetchFriends() {
-        const res = await fetch(`${API_URL}/api/friendsList/friends/${myId}`, {
+        const res = await fetch(`${API_URL}/api/friendsList/friends`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
+                Authorization : `Bearer ${token}`
             },
             cache: "no-store",
         })
@@ -180,7 +181,7 @@ const friends = () => {
                                         localStorage.setItem("chatPartner", e._id)
                                         localStorage.setItem("chatPartnerUserName", e.userName)
                                         localStorage.setItem("chatPartnerAvatar", e.avatar)
-                                        navigate(`/chat/${myId}`)
+                                        navigate(`/chat`)
                                     }}
                                 >
                                     <span className="material-symbols-outlined">

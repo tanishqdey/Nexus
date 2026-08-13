@@ -2,13 +2,15 @@ import express from "express";
 import { User } from "../models/user.models.js"
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
+import { verifyJWT } from "../middlewares/jwtAuth.js";
 
 
 const router = express.Router()
 
-router.post("/rfr/:myId", async (req, res) => {
+router.post("/rfr", verifyJWT , async (req, res) => {
     try {
-        const { receiverId, senderId } = req.body
+        const { senderId } = req.body
+        const receiverId = req.user._id
         //console.log(req.body)
 
         if (senderId == receiverId) {

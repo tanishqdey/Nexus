@@ -7,14 +7,16 @@ import express from "express"
 const router = express.Router()
 router.post("/guildMember/:guildId",verifyJWT,async(req,res)=>{
     try{
-        const {guildId} = req.body
+        const {guildId} = req.params
         const {id} = req.body
+        const userId = req.user._id
 
-        const guild = await Guild.findById(guildId)
+        const guild = await Guild.findOne({_id : guildId , $or:[{creator : userId},{admins : userId}]})
+        
         if(!guild){
             return res
-                .status(404)
-                .json(new ApiError(404,"Guild not found"))
+                .status(403)
+                .json(new ApiError(403,"You are neither admin nor creator of the guild ."))
         }
         else{
             guild.members.pull(id)
