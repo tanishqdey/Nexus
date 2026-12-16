@@ -139,10 +139,10 @@ const guildList = () => {
             </div>
 
             <div className="flex-1 ml-20 md:ml-64 p-6 relative" data-id="98kjscl1">
-                <div className="text-4xl text white ml-[9vw] md:ml-[8vw] md:ml-[33vw] font-extrabold mb-4 md:mb-[5vh]">Your Guilds</div>
+                <div className="text-4xl text white ml-[9vw] md:ml-[8vw] md:ml-[30vw] font-extrabold mb-4 md:mb-[5vh]">Your Guilds</div>
 
                 <div className="w-[80vw] h-[1px] bg-gradient-to-r from-transparent via-purple-500 to-transparent mb-2"></div>
-                <button className={friends.length > 1 ? "w-fit px-2 py-1 text-sm bg-orange-800 text-white font-bold ml-[19vw] md:ml-[36vw] rounded-xl mt-6 mb-6 cursor-pointer" : "hidden"} onClick={createGuildEdit}>Create New Guild</button>
+                <button className={friends.length > 1 ? "w-fit px-2 py-1 text-sm bg-orange-800 text-white font-bold ml-[19vw] md:ml-[32vw] rounded-xl mt-6 mb-6 cursor-pointer" : "hidden"} onClick={createGuildEdit}>Create New Guild</button>
 
                 {/* ================= GUILD MODAL ================= */}
                 {guildChanging && (

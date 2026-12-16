@@ -53,6 +53,9 @@ app.use(express.static("public"))
 app.use(express.json())
 
 // APIs
+app.get("/", (req, res) => {
+  res.status(200).send("Backend is running");
+});
 
 app.use("/api",userRoute);
 app.use("/api/auth",userAuth);

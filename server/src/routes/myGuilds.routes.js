@@ -5,10 +5,10 @@ import express from "express"
 import { verifyJWT } from "../middlewares/jwtAuth.js"
 
 const router = express.Router()
-router.get("/myGuilds",async(req,res)=>{
+router.get("/myGuilds",verifyJWT,async(req,res)=>{
     try{
     const myId = req.user._id
-
+    console.log(myId)
     const myGuilds = await Guild.find({
         members : myId
     }).select("guildLogo.url guildName creator").populate("creator","userName")

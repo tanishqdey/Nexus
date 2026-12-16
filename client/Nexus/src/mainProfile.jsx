@@ -65,7 +65,7 @@ const mainProfile = () => {
             })
 
             const data = await res.json()
-            //console.log(data)
+            console.log(data)
             SetUserName(data.data.userName)
             localStorage.setItem("username", data.data.userName)
             SetFullName(data.data.fullName)
@@ -376,7 +376,7 @@ const mainProfile = () => {
                 data-id="v3ect6kd"
             >
                 <Sidebar
-                    myId={userId}
+                    // myId={userId}
                     myUserName={myUserName}
                     avatarUrl={avatarUrl}
                     sampleLogo={sampleLogo}
@@ -429,7 +429,7 @@ const mainProfile = () => {
                                 >
                                     Gamer
                                 </span>
-                                <button className='px-3 py-1 bg-red-900 bg-opacity-30 rounded-full text-xs md:text-sm ml-[4vw] md:ml-[42vw] cursor-pointer z-10' onClick={handleBtn}>Change Profile Picture</button>
+                                <button className='px-3 py-1 bg-red-900 bg-opacity-30 rounded-full text-xs md:text-sm ml-[4vw] md:ml-[43vw] cursor-pointer z-10' onClick={handleBtn}>Change Profile Picture</button>
                             </div>
                         </div>
                     </div>

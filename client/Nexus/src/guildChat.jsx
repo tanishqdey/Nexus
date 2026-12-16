@@ -229,23 +229,42 @@ const chat = () => {
                     <div ref={bottomRef}></div>
 
                 </div>
-                <input
-                    type="chat"
-                    id="chat"
-                    name="chat"
-                    value={chat}
-                    className="input-field ml-[20px] md:ml-[4vw] w-[60vw] md:w-[68vw] px-4 py-2 rounded-lg focus:outline-blue-300 text-white border border-grey-800 fixed bottom-12"
-                    data-id="b41pj5nx"
-                    onChange={e => { setChat(e.target.value) }}
-                />
-                <button
-                    id="sendMessage"
-                    className="mb-12 w-[9vw] md:w-[4vw] mt-6 bg-violet-900 text-white font-bold text-2xl py-1 px-2 rounded-2xl hover:bg-green-900 transition duration-300 cursor-pointer fixed bottom-0 left-[88vw] md:ml-10"
-                    data-id="8afeobrw"
-                    onClick={sendMessage}
-                ><span className="material-symbols-outlined">
-                        send
-                    </span></button>
+
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!chat.trim()) return;
+                        sendMessage();
+                    }}
+                    className="sticky bottom-0 w-full px-4 md:px-8 py-4 bg-gradient-to-t from-black via-black/95 to-transparent"
+                >
+                    <div className="flex items-center gap-3 w-full max-w-6xl mx-auto p-2 rounded-2xl bg-[#171717]/95 border border-white/10 shadow-[0_8px_35px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all duration-300 focus-within:border-violet-500/60 focus-within:shadow-[0_0_25px_rgba(124,58,237,0.15)]">
+
+                        <input
+                            type="text"
+                            id="chat"
+                            name="chat"
+                            value={chat}
+                            placeholder="Type a message..."
+                            autoComplete="off"
+                            className="flex-1 min-w-0 bg-transparent px-4 py-2 text-white text-sm md:text-base placeholder:text-gray-500 outline-none"
+                            onChange={(e) => setChat(e.target.value)}
+                        />
+
+                        <button
+                            type="submit"
+                            disabled={!chat.trim()}
+                            className="flex items-center justify-center shrink-0 w-11 h-11 md:w-12 md:h-12 rounded-xl bg-violet-700 text-white shadow-lg shadow-violet-900/30 transition-all duration-200 hover:bg-violet-600 hover:scale-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+                            aria-label="Send message"
+                        >
+                            <span className="material-symbols-outlined text-[22px]">
+                                send
+                            </span>
+                        </button>
+
+                    </div>
+                </form>
+
             </div>
 
         </>

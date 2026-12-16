@@ -122,7 +122,7 @@ const chatUI = () => {
             </div>
             <div className="flex-1 ml-20 md:ml-64 p-6 relative" data-id="98kjscl1">
 
-                <div className="text-3xl md:text-5xl text-white ml-[7vw] md:ml-[30vw] font-bold mb-[5vh]">Conversations</div>
+                <div className="text-3xl md:text-5xl text-white ml-[7vw] md:ml-[25vw] font-bold mb-[5vh]">Conversations</div>
 
                 <div className="w-[80vw] h-[1px] bg-gradient-to-r from-transparent via-purple-500 to-transparent mb-10"></div>
 
