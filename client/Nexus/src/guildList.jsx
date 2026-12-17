@@ -139,7 +139,7 @@ const guildList = () => {
             </div>
 
             <div className="flex-1 ml-20 md:ml-64 p-6 relative" data-id="98kjscl1">
-                <div className="text-4xl text white ml-[9vw] md:ml-[8vw] md:ml-[30vw] font-extrabold mb-4 md:mb-[5vh]">Your Guilds</div>
+                <div className="text-4xl text white ml-[11vw] md:ml-[30vw] font-extrabold mb-4 md:mb-[5vh]">Your Guilds</div>
 
                 <div className="w-[80vw] h-[1px] bg-gradient-to-r from-transparent via-purple-500 to-transparent mb-2"></div>
                 <button className={friends.length > 1 ? "w-fit px-2 py-1 text-sm bg-orange-800 text-white font-bold ml-[19vw] md:ml-[32vw] rounded-xl mt-6 mb-6 cursor-pointer" : "hidden"} onClick={createGuildEdit}>Create New Guild</button>
@@ -317,14 +317,13 @@ const guildList = () => {
                                         >
                                             {e.guildName}
                                         </h1>
-                                        <div
-                                            className="text-xs md:text-sm font-bold-sm mb-1 text-yellow-500"
-                                            id="profile-name"
-                                            data-id="w81ygwj4"
-                                        >
-                                            {`Creator : ${e.creator.userName}`}
-                                        </div>
-                                        <button className="w-fit bg-green-800 px-2 border border-black rounded-xl mt-3 text-sm cursor-pointer" onClick={()=>{
+                                        <p className="text-gray-400 mt-2 text-sm">
+                                        Created by
+                                        <span className="text-yellow-400 font-semibold ml-2">
+                                            {e.creator.userName}
+                                        </span>
+                                    </p>
+                                        <button className="w-fit bg-green-800 px-2 border border-black rounded-lg mt-3 text-sm cursor-pointer" onClick={()=>{
                                             localStorage.setItem("guildId",e._id)
                                             navigate(`/guildData/${e._id}`)
                                         }}>View Guild</button>

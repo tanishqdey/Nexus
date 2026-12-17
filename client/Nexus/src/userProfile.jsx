@@ -92,7 +92,7 @@ const userProfile = () => {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
-                    Authorization : `Bearer ${token}`
+                    Authorization: `Bearer ${token}`
                 },
                 body: JSON.stringify({
                     userId: userId
@@ -156,7 +156,7 @@ const userProfile = () => {
             method: "POST",
             headers: {
                 "content-type": "application/json",
-                Authorization : `Bearer ${token}`
+                Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({
                 receiverId: userId
@@ -215,12 +215,15 @@ const userProfile = () => {
                         className="flex flex-col md:flex-row items-center"
                         data-id="vwb4k5cm"
                     >
-                        <div
-                            className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center mb-4 md:mb-0 md:mr-6"
-                            data-id="rnj2motw"
-                        >
-                            <img src={avatar || sampleLogo} alt='profile' className='w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center md:mb-0 md:mr-6 md:ml-6' />
-                            {/* <i className="fas fa-user text-4xl" data-id="lcz4klut" /> */}
+                        <div className="w-24 h-24 md:w-32 md:h-32 shrink-0 mb-4 md:mb-0 md:mr-6">
+                            <img
+                                src={avatar || sampleLogo}
+                                alt="Profile"
+                                onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.src = sampleLogo;
+                                }}
+                                className="w-full h-full rounded-full object-cover border-2 border-black shadow-lg shadow-violet-900/20" />
                         </div>
                         <div className="text-center md:text-left" data-id="m8yiceee">
                             <h1
@@ -255,37 +258,59 @@ const userProfile = () => {
                                 </span>
                             </div>
                         </div>
-                        <div className="flex flex-row md:flex-col mt-3 md:mt-0 md:ml-[45vw] gap-[2vh]">
-                            <button
-                                className={`${hide1 ? "px-1 py-1 bg-green-700 bg-opacity-30 rounded-xl text-sm cursor-pointer" : "hidden"}`}
-                                data-id="fcqzdti7"
-                                onClick={friendRequestSend}
-                            >
-                                <span class="material-symbols-outlined">
-                                    person_add
-                                </span>
-                            </button>
-                            <div
-                                className={`${hide2 ? "ml-4 px-1 py-1 bg-green-800 rounded-xl text-sm" : "hidden"}`}
-                                data-id="8k0iqni4"
-                            >
-                                <span className='text-lg text-white mr-4'>Already Friends</span>
+
+                        <div className="flex flex-col md:flex-row items-center gap-4">
+
+                            <div className="flex flex-row items-center justify-center gap-3
+                mt-4 w-full
+                md:w-auto md:mt-0
+                md:absolute md:right-6 md:top-1/2
+                md:-translate-y-1/2">
+
+                                {/* Friend Status / Add Friend */}
+                                {hide2 ? (
+                                    <div className="flex items-center gap-2 px-3 md:px-4 py-2
+                        bg-green-900/30 border border-green-700/40
+                        text-green-400 rounded-lg text-xs md:text-sm
+                        font-medium whitespace-nowrap">
+                                        <i className="fas fa-user-check"></i>
+                                        Already Friends
+                                    </div>
+                                ) : (
+                                    <button
+                                        onClick={friendRequestSend}
+                                        className="flex items-center gap-2 px-3 md:px-4 py-2
+                       bg-violet-700 hover:bg-violet-600
+                       text-white rounded-lg text-xs md:text-sm
+                       font-medium whitespace-nowrap transition-all"
+                                    >
+                                        <i className="fas fa-user-plus"></i>
+                                        Add Friend
+                                    </button>
+                                )}
+
+                                {/* Chat Button */}
+                                <button
+                                    onClick={() => {
+                                        localStorage.setItem("chatPartner", userId);
+                                        localStorage.setItem("chatPartnerUserName", userName);
+                                        localStorage.setItem("chatPartnerAvatar", avatar || sampleLogo);
+                                        navigate('/chat');
+                                    }}
+                                    className="flex items-center justify-center gap-2
+                   px-4 py-2.5 bg-violet-700 hover:bg-violet-600
+                   text-white rounded-lg transition-all
+                   shadow-md shadow-violet-900/20 whitespace-nowrap
+                   text-xs md:text-sm cursor-pointer"
+                                >
+                                    <i className="fas fa-comment-dots"></i>
+                                    <span className="font-medium">Message</span>
+                                </button>
+
                             </div>
-                            <button
-                                className="px-2 py-1 bg-violet-800 rounded-xl text-sm cursor-pointer"
-                                data-id="8k0iqni4"
-                                onClick={() => {
-                                    localStorage.setItem("chatPartner", userId)
-                                    localStorage.setItem("chatPartnerUserName", userName)
-                                    localStorage.setItem("chatPartnerAvatar", avatar)
-                                    navigate(`/chat}`)
-                                }}
-                            >
-                                <span class="material-symbols-outlined">
-                                    chat
-                                </span>
-                            </button>
+
                         </div>
+
                     </div>
                 </div>
                 {/* Profile Sections */}
@@ -296,10 +321,7 @@ const userProfile = () => {
                             className="text-xl font-bold mb-4 flex items-center"
                             data-id="9tyqwe1v"
                         >
-                            <i
-                                className="fas fa-info-circle mr-2 gradient-text"
-                                data-id="wi2jd255"
-                            />
+                            <i className="fas fa-circle-info mr-2 gradient-text"></i>
                             About
                         </h2>
                         <p className="text-gray-300 mb-6" id="profile-bio" data-id="krhm2c2s">
@@ -332,49 +354,68 @@ const userProfile = () => {
                         </div>
                     </div>
                     {/* Tags Section */}
-                    <div className="glass-card p-6" data-id="69j3x0am">
+                    <div className="glass-card p-6">
 
-                        <h2
-                            className="text-xl font-bold mb-1 flex items-center"
-                            data-id="9tyqwe1v"
-                        >
-                            <i
-                                className="fas fa-info-circle mr-2 gradient-text"
-                                data-id="wi2jd255"
-                            />
+                        <h2 className="text-xl font-bold mb-1 flex items-center">
+                            <i className="fas fa-tags mr-2 gradient-text"></i>
                             Tags
                         </h2>
-                        <h3 className='text-sm opacity-40'>Tags That Define This Gamer</h3>
 
-                        <div className="overflow-y-auto flex flex-wrap">
-                            {tags.map((tag, index) => (
-                                <div key={index} className='px-2 py-1 bg-orange-900 bg-opacity-30 rounded-full text-sm mr-3 w-fit mt-2'>{tag}</div>
-                            ))}
+                        <h3 className="text-sm text-gray-400 mb-4">
+                            Tags That Define This Gamer
+                        </h3>
+
+                        <div className="flex flex-wrap gap-2">
+                            {Array.isArray(tags) && tags.length > 0 ? (
+                                tags.map((tag, index) => (
+                                    <div
+                                        key={index}
+                                        className="px-3 py-1.5 bg-orange-900/30
+                               border border-orange-700/30
+                               text-orange-300 rounded-full text-sm"
+                                    >
+                                        {tag}
+                                    </div>
+                                ))
+                            ) : (
+                                <p className="text-sm text-gray-500 italic py-2">
+                                    No tags found.
+                                </p>
+                            )}
                         </div>
+
                     </div>
 
-                    <div className="glass-card p-6 w-[68vw] md:w-[53vw]" data-id="69j3x0am">
-                        <div className='flex'>
-                            <h2
-                                className="text-xl font-bold mb-1 flex items-center"
-                                data-id="9tyqwe1v"
-                            >
-                                <i
-                                    className="fas fa-info-circle mr-2 gradient-text"
-                                    data-id="wi2jd255"
-                                />
+                    <div className="glass-card p-6 w-[68vw] md:w-[53vw]">
+                        <div className="flex">
+                            <h2 className="text-xl font-bold mb-1 flex items-center">
+                                <i className="fas fa-gamepad mr-2 gradient-text"></i>
                                 Games Played
                             </h2>
                         </div>
+
                         <div className="overflow-y-auto flex flex-wrap">
-                            {personalGames.map(e => {
-                                return (
-                                    <div className='className={`cursor-pointer rounded-xl p-3 flex flex-col items-center justify-center transition-all duration-200 ease-in-out' key={e.gameId}>
-                                        <img src={e.gameLogoUrl} alt={e.gameName} className='h-16 w-16 object-contain mb-2' />
-                                        <p className='text-sm text-gray-200 text-center'>{e.gameName}</p>
+                            {Array.isArray(personalGames) && personalGames.length > 0 ? (
+                                personalGames.map(e => (
+                                    <div
+                                        key={e.gameId}
+                                        className="cursor-pointer rounded-xl p-3 flex flex-col items-center justify-center transition-all duration-200 ease-in-out"
+                                    >
+                                        <img
+                                            src={e.gameLogoUrl}
+                                            alt={e.gameName}
+                                            className="h-16 w-16 object-contain mb-2"
+                                        />
+                                        <p className="text-sm text-gray-200 text-center">
+                                            {e.gameName}
+                                        </p>
                                     </div>
-                                )
-                            })}
+                                ))
+                            ) : (
+                                <p className="text-sm text-gray-500 italic py-3">
+                                    No games found.
+                                </p>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -386,6 +427,7 @@ const userProfile = () => {
                             className="text-xl font-bold mb-1 flex items-center"
                             data-id="9tyqwe1v"
                         >
+                            <i className="fas fa-user-pen mr-2 gradient-text"></i>
                             Description
                         </h2>
                     </div>
@@ -399,6 +441,7 @@ const userProfile = () => {
                             className="text-xl font-bold mb-1 flex items-center"
                             data-id="9tyqwe1v"
                         >
+                            <i className="fas fa-trophy mr-2 gradient-text"></i>
                             Achievements
                         </h2>
                     </div>

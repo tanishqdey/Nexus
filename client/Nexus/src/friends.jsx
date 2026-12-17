@@ -17,7 +17,7 @@ const friends = () => {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
-                Authorization : `Bearer ${token}`
+                Authorization: `Bearer ${token}`
             },
             cache: "no-store",
         })
@@ -104,15 +104,15 @@ const friends = () => {
                                 data-id="vwb4k5cm"
                             >
 
-                                <div
-                                    className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center mb-4 md:mb-0 md:mr-6"
-                                    data-id="rnj2motw"
-                                >
+                                <div className="w-24 h-24 md:w-32 md:h-32 shrink-0 mb-4 md:mb-0 md:mr-6">
                                     <img
                                         src={e.avatar || sampleLogo}
-                                        alt='profile'
-                                        className='w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center md:mb-0 md:mr-6 md:ml-6'
-                                    />
+                                        alt="Profile"
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = sampleLogo;
+                                        }}
+                                        className="w-full h-full rounded-full object-cover border-2 border-black shadow-lg shadow-violet-900/20" />
                                 </div>
 
                                 <div className="flex flex-col text-left" data-id="m8yiceee">
@@ -175,21 +175,27 @@ const friends = () => {
                             <div className="flex items-center gap-2">
 
                                 <button
-                                    className="px-3 py-1 bg-gray-800 rounded-xl w-[13vw] md:w-[4vw] text-sm text-bold md:mt-[10vh] hover:bg-blue-700 cursor-pointer ml-3 mdd:ml-0"
-                                    data-id="8k0iqni4"
                                     onClick={() => {
-                                        localStorage.setItem("chatPartner", e._id)
-                                        localStorage.setItem("chatPartnerUserName", e.userName)
-                                        localStorage.setItem("chatPartnerAvatar", e.avatar)
-                                        navigate(`/chat`)
+                                        localStorage.setItem("chatPartner", e._id);
+                                        localStorage.setItem("chatPartnerUserName", e.userName);
+                                        localStorage.setItem("chatPartnerAvatar", e.avatar || sampleLogo);
+                                        navigate('/chat');
                                     }}
+                                    className="flex items-center justify-center gap-2
+                                                   px-4 py-1 bg-violet-700 hover:bg-violet-600
+                                                   text-white rounded-lg transition-all
+                                                   shadow-md shadow-violet-900/20 whitespace-nowrap
+                                                   text-xs md:text-sm cursor-pointer"
                                 >
-                                    <span className="material-symbols-outlined">
-                                        sms
-                                    </span>
+                                    <i className="fas fa-comment-dots"></i>
+                                    <span className="font-medium">Message</span>
                                 </button>
                                 <button
-                                    className='px-3 py-1 bg-red-800 rounded-xl w-fit text-xs text-bold md:mt-[10vh] hover:bg-blue-700 cursor-pointer md:ml-0' onClick={() => removeFriend(e._id)}>Remove Friend</button>
+                                    className='flex items-center justify-center gap-2
+                                                   px-4 py-1 bg-red-800 hover:bg-blue-600
+                                                   text-white rounded-lg transition-all
+                                                   shadow-md shadow-violet-900/20 whitespace-nowrap
+                                                   text-xs md:text-sm cursor-pointer' onClick={() => removeFriend(e._id)}>Remove Friend</button>
 
                             </div>
 

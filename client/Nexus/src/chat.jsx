@@ -18,7 +18,7 @@ const chat = () => {
     const [socket, setSocket] = useState(null)
     const [chat, setChat] = useState("")
     const [messages, setMessages] = useState([])
-    const bottomRef = useRef(null); // just for auto-scroll
+    const chatBoxRef = useRef(null); // just for auto-scroll
 
     useEffect(() => {
         const API_URL = import.meta.env.VITE_Backend_Url
@@ -47,8 +47,8 @@ const chat = () => {
                 }
             )
 
-            const data = await res.json()
-            setMessages(data.data)
+            const data = await res.json();
+            setMessages(Array.isArray(data.data) ? data.data : []);
         }
 
         fetchMessages()
@@ -77,9 +77,15 @@ const chat = () => {
     // for auto-scroll
 
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, [messages]);
+        const chatBox = chatBoxRef.current;
 
+        if (chatBox) {
+            chatBox.scrollTo({
+                top: chatBox.scrollHeight,
+                behavior: "smooth"
+            });
+        }
+    }, [messages]);
 
 
     return (
@@ -115,50 +121,82 @@ const chat = () => {
                     sampleLogo={sampleLogo}
                 />
             </div>
-            
-            <div className="flex-1 ml-14 md:ml-20 md:ml-64 p-6 relative" data-id="98kjscl1">
-                <div className="flex items-center ml-5 mb-5" data-id="6sfs4kmk">
-                    <div
-                        className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center"
-                        data-id="deqha12s"
-                    >
-                        <img src={chatPartnerAvatar || sampleLogo} alt='profile' onError={(e) => (e.target.src = sampleLogo)} className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center" />
-                        {/* <i className="fas fa-user text-lg" data-id="osuzp04r" /> */}
+
+            <div className="h-screen ml-20 md:ml-64 p-3 md:p-6
+                flex flex-col overflow-hidden"
+                data-id="98kjscl1">
+
+                {/* Chat Header - Fixed */}
+                <div className="flex items-center gap-3 mb-4 shrink-0 px-2">
+                    <div className="w-10 h-10 rounded-full overflow-hidden
+                        border border-green-600 shrink-0">
+                        <img
+                            src={chatPartnerAvatar || sampleLogo}
+                            alt="profile"
+                            onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = sampleLogo;
+                            }}
+                            className="w-full h-full object-cover"
+                        />
                     </div>
-                    <div className="ml-3 block" data-id="tqtbhjaj">
-                        <p className="font-medium" data-id="xs8iq1ac">
+
+                    <div>
+                        <p className="font-semibold text-white">
                             {chatPartnerUserName}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                            NEXUS Chat
                         </p>
                     </div>
                 </div>
 
-                <div className="glass-card p-6 h-[80vh] md:h-[83vh] ml-[20px] overflow-y-auto" data-id="69j3x0am">
+                {/* Messages Container - Only Scrollable Section */}
+                <div
+                    ref={chatBoxRef}
+                    className="glass-card flex-1 min-h-0 p-4 md:p-6
+               overflow-y-auto overflow-x-hidden"
+                    data-id="69j3x0am"
+                >
                     {messages.map(e => (
-                        <div key={e._id} className={`parent w-full flex ${e.sender === myId ? "justify-end" : "justify-start"
-                            }`}>
+                        <div
+                            key={e._id}
+                            className={`w-full flex ${e.sender === myId ? "justify-end" : "justify-start"
+                                }`}
+                        >
                             {e.sender === myId ? (
-                                <div className="myMsg bg-indigo-600 inline-block max-w-[70%] px-3 md:px-4 py-1 md:py-2 rounded-2xl break-words mt-[10px]"> {e.message} </div>
+                                <div className="bg-indigo-600 inline-block
+                                max-w-[85%] md:max-w-[70%]
+                                px-3 md:px-4 py-2 rounded-2xl
+                                break-words mt-3 text-white">
+                                    {e.message}
+                                </div>
                             ) : (
-                                <div className="otherMsg bg-purple-900 inline-block max-w-[70%] px-3 md:px-4 py-1 md:py-2 rounded-2xl break-words mt-[10px] justify-end"> {e.message} </div>
+                                <div className="bg-purple-900 inline-block
+                                max-w-[85%] md:max-w-[70%]
+                                px-3 md:px-4 py-2 rounded-2xl
+                                break-words mt-3 text-white">
+                                    {e.message}
+                                </div>
                             )}
                         </div>
-                    )
-
-                    )}
-
-                    {/* invisible anchor for auto-scroll */}
-                    <div ref={bottomRef}></div>
-
+                    ))}
                 </div>
+                {/* Message Input - Fixed at Bottom */}
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
                         if (!chat.trim()) return;
                         sendMessage();
                     }}
-                    className="sticky bottom-0 w-full px-4 md:px-8 py-4 bg-gradient-to-t from-black via-black/95 to-transparent"
+                    className="shrink-0 w-full pt-3 pb-1"
                 >
-                    <div className="flex items-center gap-3 w-full max-w-6xl mx-auto p-2 rounded-2xl bg-[#171717]/95 border border-white/10 shadow-[0_8px_35px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all duration-300 focus-within:border-violet-500/60 focus-within:shadow-[0_0_25px_rgba(124,58,237,0.15)]">
+                    <div className="flex items-center gap-3 w-full
+                    p-2 rounded-2xl bg-[#171717]
+                    border border-white/10
+                    shadow-lg backdrop-blur-xl
+                    transition-all duration-300
+                    focus-within:border-violet-500/60">
 
                         <input
                             type="text"
@@ -167,14 +205,24 @@ const chat = () => {
                             value={chat}
                             placeholder="Type a message..."
                             autoComplete="off"
-                            className="flex-1 min-w-0 bg-transparent px-4 py-2 text-white text-sm md:text-base placeholder:text-gray-500 outline-none"
+                            className="flex-1 min-w-0 bg-transparent
+                       px-4 py-2 text-white text-sm md:text-base
+                       placeholder:text-gray-500 outline-none"
                             onChange={(e) => setChat(e.target.value)}
                         />
 
                         <button
                             type="submit"
                             disabled={!chat.trim()}
-                            className="flex items-center justify-center shrink-0 w-11 h-11 md:w-12 md:h-12 rounded-xl bg-violet-700 text-white shadow-lg shadow-violet-900/30 transition-all duration-200 hover:bg-violet-600 hover:scale-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+                            className="flex items-center justify-center shrink-0
+                       w-11 h-11 md:w-12 md:h-12 rounded-xl
+                       bg-violet-700 text-white
+                       shadow-lg shadow-violet-900/30
+                       transition-all duration-200
+                       hover:bg-violet-600
+                       active:scale-95
+                       disabled:opacity-40
+                       disabled:cursor-not-allowed"
                             aria-label="Send message"
                         >
                             <span className="material-symbols-outlined text-[22px]">

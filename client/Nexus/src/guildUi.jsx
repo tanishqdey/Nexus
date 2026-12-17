@@ -1,321 +1,551 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import sampleLogo from "./assets/Sample_logo.png"
-import guildSampleLogo from "../src/assets/sample_guild_logo.png"
-import Sidebar from './sideBar_navigation.jsx'
+
+import { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+
+import sampleLogo from "./assets/Sample_logo.png";
+import guildSampleLogo from "../src/assets/sample_guild_logo.png";
+import Sidebar from "./sideBar_navigation.jsx";
+
+const API_URL = import.meta.env.VITE_Backend_Url;
 
 const guildUi = () => {
+    const navigate = useNavigate();
 
-    const navigate = useNavigate()
+    // ==========================================
+    // USER DETAILS
+    // ==========================================
 
-    const myId = localStorage.getItem("userId")
-    const token = localStorage.getItem("accessToken")
-    const myUserName = localStorage.getItem("username")
-    const avatarUrl = localStorage.getItem("avatarUrl")
-    const guildId = localStorage.getItem("guildId")
-    const [guildName, SetGuildName] = useState("")
-    const [file, setFile] = useState(null)
-    const [newGuildName, SetNewGuildName] = useState("")
-    const [gnChanging, SetGnChanging] = useState(false)
-    const [gnEdit, SetGnEdit] = useState(false)
-    const [dpChanging, SetDpChanging] = useState(false)
-    const [dpEdit, SetDpEdit] = useState(false)
-    const [lcChanging, SetLcChanging] = useState(false)
-    const [lcEdit, SetLcEdit] = useState(false)
-    const [removeId, SetRemoveId] = useState("")
-    const [rcChanging, SetRcChanging] = useState(false)
-    const [rcEdit, SetRcEdit] = useState(false)
-    const [creatorName, SetCreatorName] = useState("")
-    const [creatorId, SetCreatorId] = useState("")
-    const [members, SetMembers] = useState([])
-    const [guildLogo, SetGuildLogo] = useState("")
-    const [friends, SetFriends] = useState([])
-    const [remainingFriends, SetRemainingFriends] = useState([])
-    const [rfChanging, SetRfChanging] = useState(false)
-    const [rfEdit, SetRfEdit] = useState(false)
-    const [selectedFriends, SetSelectedFriends] = useState([])
-    const [adminChanging, SetAdminChanging] = useState(false)
-    const [adminEdit, SetAdminEdit] = useState(false)
-    const [selectedMembers, SetSelectedMembers] = useState([])
-    const [admins, SetAdmins] = useState([])
-    const [newAdminOptions, SetNewAdminOptions] = useState([])
-    const [selectedAdmins, SetSelectedAdmins] = useState([])
+    const myId = localStorage.getItem("userId");
+    const token = localStorage.getItem("accessToken");
+    const myUserName = localStorage.getItem("username");
+    const avatarUrl = localStorage.getItem("avatarUrl");
+    const guildId = localStorage.getItem("guildId");
 
+    // ==========================================
+    // GUILD STATE
+    // ==========================================
+
+    const [guildName, setGuildName] = useState("");
+    const [guildLogo, setGuildLogo] = useState("");
+    const [creatorName, setCreatorName] = useState("");
+    const [creatorId, setCreatorId] = useState("");
+
+    const [members, setMembers] = useState([]);
+    const [admins, setAdmins] = useState([]);
+    const [friends, setFriends] = useState([]);
+
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    // ==========================================
+    // MODAL STATE
+    // ==========================================
+
+    const [activeModal, setActiveModal] = useState(null);
+
+    // Modal values
+    const [newGuildName, setNewGuildName] = useState("");
+    const [file, setFile] = useState(null);
+    const [removeId, setRemoveId] = useState("");
+
+    // Selection states
+    const [selectedFriends, setSelectedFriends] = useState([]);
+    const [selectedAdmins, setSelectedAdmins] = useState([]);
+
+    // Action loading
+    const [actionLoading, setActionLoading] = useState(false);
+
+    // ==========================================
+    // PERMISSIONS
+    // ==========================================
+
+    const isCreator = creatorId?.toString() === myId?.toString();
+
+    const isAdmin = admins.some(admin =>
+        (admin._id || admin).toString() === myId?.toString()
+    );
+
+    const canManageGuild = isCreator || isAdmin;
+
+    // ==========================================
+    // DERIVED DATA
+    // ==========================================
+
+    const remainingFriends = useMemo(() => {
+        const memberIds = new Set(
+            members.map(member => member._id.toString())
+        );
+
+        return friends.filter(friend =>
+            !memberIds.has(friend._id.toString())
+        );
+    }, [friends, members]);
+
+    const newAdminOptions = useMemo(() => {
+        const adminIds = new Set(
+            admins.map(admin =>
+                (admin._id || admin).toString()
+            )
+        );
+
+        return members.filter(member =>
+            !adminIds.has(member._id.toString())
+        );
+    }, [members, admins]);
+
+    // ==========================================
+    // API HELPER
+    // ==========================================
+
+    async function apiRequest(endpoint, options = {}) {
+        const response = await fetch(`${API_URL}${endpoint}`, {
+            ...options,
+            headers: {
+                ...(options.body instanceof FormData
+                    ? {}
+                    : { "Content-Type": "application/json" }),
+                Authorization: `Bearer ${token}`,
+                ...options.headers
+            },
+            cache: "no-store"
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || data.error || "Something went wrong."
+            );
+        }
+
+        return data;
+    }
+
+    // ==========================================
+    // FETCH GUILD
+    // ==========================================
 
     async function fetchGuild() {
-        const API_URL = import.meta.env.VITE_Backend_Url;
-        const res = await fetch(`${API_URL}/api/fetchGuild/guildData/${guildId}`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization : `Bearer ${token}`
-            },
-            cache: "no-store"
-        })
-        const data = await res.json()
-        //console.log(data.data)
-        SetGuildLogo(data.data.guildLogo.url)
-        localStorage.setItem("guildLogo", data.data.guildLogo.url)
-        SetGuildName(data.data.guildName)
-        localStorage.setItem("guildName", data.data.guildName)
-        SetCreatorName(data.data.creator.userName)
-        SetCreatorId(data.data.creator._id)
-        SetMembers(data.data.members)
-        SetAdmins(data.data?.admins || [])
+        const data = await apiRequest(
+            `/api/fetchGuild/guildData/${guildId}`
+        );
+
+        const guild = data.data;
+
+        setGuildName(guild.guildName || "");
+        setGuildLogo(guild.guildLogo?.url || "");
+        setCreatorName(guild.creator?.userName || "");
+        setCreatorId(guild.creator?._id || "");
+
+        setMembers(guild.members || []);
+        setAdmins(guild.admins || []);
+
+        localStorage.setItem("guildName", guild.guildName || "");
+        localStorage.setItem("guildLogo", guild.guildLogo?.url || "");
     }
 
-    useEffect(() => {
-        fetchGuild()
+    // ==========================================
+    // FETCH FRIENDS
+    // ==========================================
 
-        async function fetchFriends() {
-            const API_URL = import.meta.env.VITE_Backend_Url;
-            const res = await fetch(`${API_URL}/api/friendsList/friends`, {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization : `Bearer ${token}`
-                },
-                cache: "no-store"
-            })
-            const data = await res.json()
-            //console.log(data.data)
-            SetFriends(data.data)
+    async function fetchFriends() {
+        const data = await apiRequest("/api/friendsList/friends");
+        setFriends(data.data || []);
+    }
+
+    // ==========================================
+    // INITIAL DATA FETCH
+    // ==========================================
+
+    useEffect(() => {
+        let mounted = true;
+
+        async function initializeGuild() {
+            try {
+                setLoading(true);
+                setError("");
+
+                const [guildResponse, friendsResponse] = await Promise.all([
+                    apiRequest(`/api/fetchGuild/guildData/${guildId}`),
+                    apiRequest("/api/friendsList/friends")
+                ]);
+
+                if (!mounted) return;
+
+                const guild = guildResponse.data;
+
+                setGuildName(guild.guildName || "");
+                setGuildLogo(guild.guildLogo?.url || "");
+                setCreatorName(guild.creator?.userName || "");
+                setCreatorId(guild.creator?._id || "");
+
+                setMembers(guild.members || []);
+                setAdmins(guild.admins || []);
+                setFriends(friendsResponse.data || []);
+
+                localStorage.setItem("guildName", guild.guildName || "");
+                localStorage.setItem(
+                    "guildLogo",
+                    guild.guildLogo?.url || ""
+                );
+
+            } catch (err) {
+                if (mounted) {
+                    setError(err.message);
+                }
+            } finally {
+                if (mounted) setLoading(false);
+            }
         }
-        fetchFriends()
-    }, [])
 
-    useEffect(() => {
-        if (!friends.length || !members.length) return
-
-        const memberIds = new Set(
-            members.map(m => m._id.toString())
-        )
-
-        SetRemainingFriends(
-            friends.filter(friend =>
-                !memberIds.has(friend._id.toString())
-            )
-        )
-
-    }, [friends, members])
-
-    useEffect(() => {
-        if (admins.length === 0 || !members.length) {
-            SetNewAdminOptions(members)
+        if (guildId && token) {
+            initializeGuild();
+        } else {
+            setLoading(false);
+            setError("Guild information or authentication is missing.");
         }
 
-        const adminIds = new Set(
-            admins.map(a => (a._id || a).toString())
-        )
+        return () => {
+            mounted = false;
+        };
+    }, [guildId, token]);
 
-        SetNewAdminOptions(
-            members.filter(member =>
-                !adminIds.has(member._id.toString())
-            )
-        )
+    // ==========================================
+    // MODAL HELPERS
+    // ==========================================
 
-    }, [admins, members])
-
-    //console.log(newAdminOptions)
-
-
-    async function leaveConfirmation() {
-        SetLcChanging(true)
-        SetLcEdit(true)
+    function openModal(type) {
+        setActiveModal(type);
     }
 
-    async function leaveGuild() {
-        const API_URL = import.meta.env.VITE_Backend_Url;
-        const res = await fetch(`${API_URL}/api/exit/leaveGuild/${guildId}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                guildId: guildId,
-            }),
-            cache: "no-store"
-        })
-        SetLcChanging(false)
-        SetLcEdit(false)
-        navigate(`/guildList`)
+    function closeModal() {
+        if (actionLoading) return;
+
+        setActiveModal(null);
+        setNewGuildName("");
+        setFile(null);
+        setRemoveId("");
+        setSelectedFriends([]);
+        setSelectedAdmins([]);
     }
 
-    async function changeGn() {
-        SetGnChanging(true)
-        SetGnEdit(true)
-    }
+    // ==========================================
+    // CHANGE GUILD NAME
+    // ==========================================
 
     async function changeGuildName() {
-        const API_URL = import.meta.env.VITE_Backend_Url;
-        const res = await fetch(`${API_URL}/api/change/guildName/${guildId}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                newGN: newGuildName
-            }),
-            cache: "no-store"
-        })
-        SetGnChanging(false)
-        SetGnEdit(false)
-        await fetchGuild()
+        if (!newGuildName.trim()) return;
+
+        try {
+            setActionLoading(true);
+
+            await apiRequest(`/api/change/guildName/${guildId}`, {
+                method: "POST",
+                body: JSON.stringify({
+                    newGN: newGuildName.trim()
+                })
+            });
+
+            await fetchGuild();
+            closeModal();
+
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            setActionLoading(false);
+        }
     }
 
-    async function editGL() {
-        SetDpChanging(true)
-        SetDpEdit(true)
-    }
+    // ==========================================
+    // CHANGE GUILD LOGO
+    // ==========================================
 
     async function changeGuildLogo() {
-        const formData = new FormData()
+        if (!file) return;
 
-        formData.append("guildId", guildId)
-        formData.append("newGuildLogo", file)
+        try {
+            setActionLoading(true);
 
-        const API_URL = import.meta.env.VITE_Backend_Url;
-        const res = await fetch(`${API_URL}/api/change/guildLogo/${guildId}`, {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
-            body: formData
-        })
-        SetDpChanging(false)
-        SetDpEdit(false)
-        await fetchGuild()
+            const formData = new FormData();
+
+            formData.append("guildId", guildId);
+            formData.append("newGuildLogo", file);
+
+            await apiRequest(`/api/change/guildLogo/${guildId}`, {
+                method: "POST",
+                body: formData
+            });
+
+            await fetchGuild();
+            closeModal();
+
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            setActionLoading(false);
+        }
     }
 
-    async function editRemove(id) {
-        SetRcChanging(true)
-        SetRcEdit(true)
-        SetRemoveId(id)
+    // ==========================================
+    // LEAVE GUILD
+    // ==========================================
+
+    async function leaveGuild() {
+        try {
+            setActionLoading(true);
+
+            await apiRequest(`/api/exit/leaveGuild/${guildId}`, {
+                method: "POST",
+                body: JSON.stringify({
+                    guildId
+                })
+            });
+
+            navigate("/guildList");
+
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            setActionLoading(false);
+        }
     }
 
-    async function Remove() {
-        const API_URL = import.meta.env.VITE_Backend_Url;
-        const res = await fetch(`${API_URL}/api/remove/guildMember/${guildId}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                id: removeId
-            })
-        })
-        SetRcChanging(false)
-        SetRcEdit(false)
-        await fetchGuild()
+    // ==========================================
+    // REMOVE MEMBER
+    // ==========================================
+
+    function editRemove(id) {
+        setRemoveId(id);
+        openModal("remove");
     }
 
-    async function editAdd() {
-        SetRfChanging(true)
-        SetRfEdit(true)
+    async function removeMember() {
+        if (!removeId) return;
+
+        try {
+            setActionLoading(true);
+
+            await apiRequest(`/api/remove/guildMember/${guildId}`, {
+                method: "POST",
+                body: JSON.stringify({
+                    id: removeId
+                })
+            });
+
+            await fetchGuild();
+            closeModal();
+
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            setActionLoading(false);
+        }
     }
 
-    //console.log(remainingFriends)
+    // ==========================================
+    // ADD MEMBERS
+    // ==========================================
 
-    const handleSelect = (id) => {
-        SetSelectedFriends((prev) => {
-            if (prev.includes(id)) {
-                return selectedFriends.filter(fid => fid !== id)
-            }
-            else {
-                return [...prev, id]
-            }
-        })
+    function handleSelect(id) {
+        setSelectedFriends(prev =>
+            prev.includes(id)
+                ? prev.filter(fid => fid !== id)
+                : [...prev, id]
+        );
     }
 
     async function addMembers() {
-        const API_URL = import.meta.env.VITE_Backend_Url;
-        const res = await fetch(`${API_URL}/api/addMembers/newGuildMembers/${guildId}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                newMembers: selectedFriends,
-                members: members
-            })
-        })
-        SetRfChanging(false)
-        SetRfEdit(false)
-        await fetchGuild()
+        if (selectedFriends.length === 0) return;
 
+        try {
+            setActionLoading(true);
+
+            await apiRequest(
+                `/api/addMembers/newGuildMembers/${guildId}`,
+                {
+                    method: "POST",
+                    body: JSON.stringify({
+                        newMembers: selectedFriends,
+                        members
+                    })
+                }
+            );
+
+            await fetchGuild();
+            closeModal();
+
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            setActionLoading(false);
+        }
     }
 
-    async function editAdmins() {
-        SetAdminChanging(true)
-        SetAdminEdit(true)
-    }
-    const handleSelect2 = (id) => {
-        SetSelectedAdmins((prev) => {
-            if (prev.includes(id)) {
-                return selectedAdmins.filter(aid => aid !== id)
-            }
-            else {
-                return [...prev, id]
-            }
-        })
+    // ==========================================
+    // MAKE ADMINS
+    // ==========================================
+
+    function handleSelectAdmin(id) {
+        setSelectedAdmins(prev =>
+            prev.includes(id)
+                ? prev.filter(aid => aid !== id)
+                : [...prev, id]
+        );
     }
 
     async function makeAdmins() {
-        const API_URL = import.meta.env.VITE_Backend_Url;
-        const res = await fetch(`${API_URL}/api/admins/makeAdmins/${guildId}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                admins: admins,
-                newAdmins: selectedAdmins
-            })
-        })
-        SetAdminChanging(false)
-        SetAdminEdit(false)
-        await fetchGuild()
+        if (selectedAdmins.length === 0) return;
 
+        try {
+            setActionLoading(true);
+
+            await apiRequest(`/api/admins/makeAdmins/${guildId}`, {
+                method: "POST",
+                body: JSON.stringify({
+                    admins,
+                    newAdmins: selectedAdmins
+                })
+            });
+
+            await fetchGuild();
+            closeModal();
+
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            setActionLoading(false);
+        }
     }
 
-    const isAdmin = admins.some(admin =>
-        (admin._id || admin).toString() === myId.toString()
-    )
+    // ==========================================
+    // REUSABLE AVATAR
+    // ==========================================
 
-    console.log(admins)
+    function getAvatar(user) {
+        if (typeof user?.avatar === "string") {
+            return user.avatar;
+        }
 
+        return user?.avatar?.url || sampleLogo;
+    }
+
+    function handleImageError(e) {
+        e.currentTarget.onerror = null;
+        e.currentTarget.src = sampleLogo;
+    }
+
+    // ==========================================
+    // LOADING SCREEN
+    // ==========================================
+
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-white">
+                <div className="text-center">
+                    <i className="fas fa-circle-notch fa-spin text-3xl text-violet-500 mb-4"></i>
+                    <p className="text-gray-400">Loading guild...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-5">
+                <div className="glass-card p-8 text-center max-w-md">
+                    <i className="fas fa-triangle-exclamation text-red-400 text-3xl mb-4"></i>
+                    <h2 className="text-xl font-bold text-white">
+                        Unable to load guild
+                    </h2>
+                    <p className="text-gray-400 mt-2">{error}</p>
+                    <button
+                        onClick={() => window.location.reload()}
+                        className="mt-5 px-5 py-2 bg-violet-700 rounded-lg text-white"
+                    >
+                        Retry
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    // ==========================================
+    // MAIN UI
+    // ==========================================
 
     return (
         <>
-            <meta charSet="UTF-8" data-id="lhr46jqz" />
-            <meta
-                name="viewport"
-                content="width=device-width, initial-scale=1.0"
-                data-id="ngm8c57s"
-            />
-            <title data-id="svqp0cr3">NEXUS | Guild</title>
+            <title>NEXUS | Guild</title>
+
             <link
                 rel="stylesheet"
                 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-                data-id="tu7jivgp"
             />
-            <style
-                data-id="swh17kp1"
-                dangerouslySetInnerHTML={{
-                    __html:
-                        "\n    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');\n    \n    body {\n      font-family: 'Inter', sans-serif;\n      background-color: #0a0a0a;\n      color: #f5f5f5;\n      overflow-x: hidden;\n    }\n    \n    .glass-card {\n      backdrop-filter: blur(16px) saturate(180%);\n      -webkit-backdrop-filter: blur(16px) saturate(180%);\n      background-color: rgba(26, 26, 26, 0.65);\n      border-radius: 12px;\n      border: 1px solid rgba(255, 255, 255, 0.08);\n    }\n    \n    .gradient-text {\n      background: linear-gradient(90deg, #7F00FF 0%, #E100FF 100%);\n      -webkit-background-clip: text;\n      background-clip: text;\n      color: transparent;\n    }\n    \n    .metallic-button {\n      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);\n      border: 1px solid rgba(255,255,255,0.1);\n      box-shadow: 0 8px 32px rgba(127, 0, 255, 0.25);\n      position: relative;\n      overflow: hidden;\n    }\n    \n    .metallic-button::before {\n      content: '';\n      position: absolute;\n      top: -50%;\n      left: -50%;\n      width: 200%;\n      height: 200%;\n      background: linear-gradient(\n        to bottom right,\n        rgba(255,255,255,0) 0%,\n        rgba(255,255,255,0.1) 50%,\n        rgba(255,255,255,0) 100%\n      );\n      transform: rotate(30deg);\n      transition: all 0.3s ease;\n    }\n    \n    .metallic-button:hover::before {\n      left: 100%;\n    }\n    \n    .nav-item.active {\n      background: rgba(127, 0, 255, 0.15);\n      border-left: 3px solid #7F00FF;\n    }\n    \n    .nav-item:hover:not(.active) {\n      background: rgba(255, 255, 255, 0.05);\n    }\n    \n    .pulse-halo {\n      position: absolute;\n      width: 100%;\n      height: 100%;\n      border-radius: 12px;\n      background: radial-gradient(circle, rgba(127, 0, 255, 0.2) 0%, rgba(127, 0, 255, 0) 70%);\n      animation: pulse 4s infinite ease-in-out;\n      z-index: -1;\n    }\n    \n    @keyframes pulse {\n      0% { opacity: 0.5; transform: scale(0.95); }\n      50% { opacity: 1; transform: scale(1.05); }\n      100% { opacity: 0.5; transform: scale(0.95); }\n    }\n  "
-                }}
-            />
-            {/* Sidebar Navigation */}
-            <div
-                className="w-20 md:w-64 h-screen bg-black border-r border-gray-800 fixed z-50 transition-all duration-300"
-                data-id="v3ect6kd"
-            >
+
+            <style>{`
+                @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+                body {
+                    background: #0a0a0a;
+                    color: #f5f5f5;
+                    font-family: 'Inter', sans-serif;
+                    overflow-x: hidden;
+                }
+
+                .glass-card {
+                    background: rgba(26, 26, 26, 0.78);
+                    border: 1px solid rgba(255,255,255,0.08);
+                    border-radius: 16px;
+                    backdrop-filter: blur(16px);
+                    -webkit-backdrop-filter: blur(16px);
+                }
+
+                .guild-modal-input {
+                    width: 100%;
+                    background: rgba(0,0,0,0.3);
+                    border: 1px solid rgba(255,255,255,0.1);
+                    border-radius: 10px;
+                    padding: 12px 14px;
+                    color: white;
+                    outline: none;
+                }
+
+                .guild-modal-input:focus {
+                    border-color: #7c3aed;
+                }
+
+                .guild-scrollbar::-webkit-scrollbar {
+                    width: 5px;
+                }
+
+                .guild-scrollbar::-webkit-scrollbar-thumb {
+                    background: #444;
+                    border-radius: 10px;
+                }
+
+                .gradient-text {
+                    background: linear-gradient(90deg, #7F00FF 0%, #E100FF 100%);
+                    -webkit-background-clip: text;
+                    background-clip: text;
+                    color: transparent;
+                }
+
+                .nav-item.active {
+                    background: rgba(127, 0, 255, 0.15);
+                    border-left: 3px solid #7F00FF;
+                }
+
+                /* Navigation Hover */
+                .nav-item:hover:not(.active) {
+                    background: rgba(255, 255, 255, 0.05);
+                }
+            `}</style>
+
+            {/* ==================================
+                SIDEBAR
+            ================================== */}
+
+            <div className="fixed left-0 top-0 w-20 md:w-64 h-screen bg-black border-r border-gray-800 z-50">
                 <Sidebar
                     myId={myId}
                     myUserName={myUserName}
@@ -323,368 +553,756 @@ const guildUi = () => {
                     sampleLogo={sampleLogo}
                 />
             </div>
-            <div className="flex-1 ml-20 md:ml-64 p-6 relative" data-id="98kjscl1">
-                <div className="flex flex-col items-center">
-                    <div
-                        className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center mb-4 md:mb-0 md:mr-6"
-                        data-id="rnj2motw"
-                    >
-                        <img src={guildLogo || guildSampleLogo} alt='profile' className='w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center md:mb-0 md:mr-6 md:ml-6' />
-                        {/* <i className="fas fa-user text-4xl" data-id="lcz4klut" /> */}
-                    </div>
-                    <div className="text-4xl font-bold">{guildName}</div>
-                    <div className="text-lg font-bold-lg">
-                        <span className='text-green-600 mr-3'>Creator :-</span>
-                        <span className='text-yellow-500'>{creatorName}</span>
-                    </div>
-                    <div className="w-[80vw] h-[1px] bg-gradient-to-r from-transparent via-purple-500 to-transparent mb-3 mt-3"></div>
 
-                    <div className="flex mt-2 gap-7 md:gap-3 mb-[5vh]">
-                        <button
-                            className={creatorId == myId || isAdmin ? "px-2 md:px-2 py-1 md:py-0 bg-orange-700 bg-opacity-30 rounded-full text-xs md:text-sm cursor-pointer" : "hidden"}
-                            onClick={editGL}
-                        >
-                            Change Guild Logo
-                        </button>
-                        <button
-                            className="px-2 md:px-2 py-1 bg-violet-800 bg-opacity-30 rounded-full text-xs md:text-sm cursor-pointer"
-                            onClick={() => navigate(`/guildChat/${guildId}`)}
-                        >
-                            Guild Chat
-                        </button>
-                        <button
-                            className={creatorId == myId || isAdmin ? "px-2 md:px-2 py-1 bg-orange-700 bg-opacity-30 rounded-full text-xs md:text-sm cursor-pointer" : "hidden"}
-                            onClick={changeGn}
-                        >
-                            Change Guild Name
-                        </button>
+            {/* ==================================
+                MAIN CONTENT
+            ================================== */}
 
-                    </div>
-                    <div className="text-2xl font-bold text-gray-400 mb-7">Guild Members</div>
-                    <div className="flex mt-2 gap-7 md:gap-3 mb-[5vh]">
-                        <button
-                            className={creatorId == myId ? "hidden" : "px-2 md:px-2 py-1 bg-red-700 bg-opacity-30 rounded-full text-xs md:text-sm cursor-pointer"}
-                            onClick={leaveConfirmation}
-                        >
-                            Leave Guild
-                        </button>
-                        <button
-                            className={creatorId == myId || isAdmin ? "px-2 md:px-2 py-1 bg-green-900 bg-opacity-30 rounded-full text-xs md:text-sm cursor-pointer" : "hidden"}
-                            onClick={editAdd}
-                        >
-                            Add Members
-                        </button>
-                        <button
-                            className={creatorId == myId ? "px-2 md:px-2 py-1 bg-green-900 bg-opacity-30 rounded-full text-xs md:text-sm cursor-pointer" : "hidden"}
-                            onClick={editAdmins}
-                        >
-                            Make Admins
-                        </button>
-                    </div>
-                    {members.map((e) => (
-                        <div key={e._id} className="glass-card w-full max-w-md p-3 mb-3">
-                            <div className="flex items-center justify-between">
+            <main className="ml-20 md:ml-64 min-h-screen p-4 md:p-8">
 
-                                <div className="flex items-center gap-3">
+                <div className="max-w-6xl mx-auto space-y-8">
+
+                    {/* ==================================
+                        GUILD HERO
+                    ================================== */}
+
+                    <section className="glass-card overflow-hidden">
+
+                        <div className="h-1 bg-gradient-to-r from-violet-900 via-purple-500 to-indigo-900"></div>
+
+                        <div className="p-5 md:p-8">
+
+                            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+
+                                <div className="w-28 h-28 md:w-36 md:h-36 shrink-0 rounded-2xl overflow-hidden border border-violet-500/30 shadow-xl shadow-violet-900/20">
                                     <img
-                                        src={e.avatar?.url || sampleLogo}
-                                        className="w-12 h-12 rounded-full"
-                                        alt='profile'
+                                        src={guildLogo || guildSampleLogo}
+                                        alt="Guild Logo"
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = guildSampleLogo;
+                                        }}
+                                        className="w-full h-full object-contain"
                                     />
+                                </div>
 
-                                    <div className="flex flex-col">
-                                        <p className="text-lg font-bold">{e.userName}</p>
-                                        <a
-                                            href={`/userProfile/${e._id}`}
-                                            className="text-xs text-purple-500"
+                                <div className="flex-1 min-w-0 text-center sm:text-left">
+
+                                    <div className="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-3">
+
+                                        <span className="text-xs uppercase tracking-widest text-violet-400 font-semibold">
+                                            Gaming Community
+                                        </span>
+
+                                        {isCreator && (
+                                            <span className="px-2 py-1 text-xs rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400">
+                                                <i className="fas fa-crown mr-1"></i>
+                                                Owner
+                                            </span>
+                                        )}
+
+                                        {isAdmin && !isCreator && (
+                                            <span className="px-2 py-1 text-xs rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400">
+                                                Administrator
+                                            </span>
+                                        )}
+
+                                    </div>
+
+                                    <h1 className="text-3xl md:text-4xl font-bold break-words">
+                                        {guildName}
+                                    </h1>
+
+                                    <p className="text-gray-400 mt-2 text-sm">
+                                        Created by
+                                        <span className="text-violet-400 font-semibold ml-2">
+                                            {creatorName}
+                                        </span>
+                                    </p>
+
+                                    <div className="flex flex-wrap justify-center sm:justify-start gap-3 mt-5">
+
+                                        <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 flex items-center gap-2">
+                                            <i className="fas fa-users text-violet-400"></i>
+                                            <span className="text-sm text-gray-300">
+                                                {members.length} Members
+                                            </span>
+                                        </div>
+
+                                        <div className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 flex items-center gap-2">
+                                            <i className="fas fa-shield-halved text-blue-400"></i>
+                                            <span className="text-sm text-gray-300">
+                                                {admins.length} Admins
+                                            </span>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            {/* GUILD ACTIONS */}
+
+                            <div className="flex flex-wrap justify-center sm:justify-start gap-3 mt-7 pt-5 border-t border-white/10">
+
+                                <button
+                                    onClick={() => navigate(`/guildChat/${guildId}`)}
+                                    className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-sm font-medium transition-all"
+                                >
+                                    <i className="fas fa-comments"></i>
+                                    Guild Chat
+                                </button>
+
+                                {canManageGuild && (
+                                    <>
+                                        <button
+                                            onClick={() => openModal("logo")}
+                                            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 text-sm transition-all"
                                         >
-                                            See Profile
-                                        </a>
-                                        <div className={admins.includes(e._id) ? "text-xs w-fit px-2 border border-black text-white bg-blue-800 rounded-sm font-bold" : "hidden"}>Admin</div>
-                                    </div>
-                                </div>
+                                            <i className="fas fa-image"></i>
+                                            Change Logo
+                                        </button>
 
-                                {/* RIGHT */}
-                                <button className={creatorId == myId && myId != e._id ? "text-sm bg-red-800 px-2 py-1 rounded-lg" : "hidden"}
-                                    onClick={() => editRemove(e._id)}>
-                                    Remove
-                                </button>
+                                        <button
+                                            onClick={() => openModal("name")}
+                                            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 text-sm transition-all"
+                                        >
+                                            <i className="fas fa-pen"></i>
+                                            Edit Name
+                                        </button>
+                                    </>
+                                )}
 
                             </div>
+
                         </div>
-                    ))}
+                    </section>
 
-                    {/* BACKDROP BLUR */}
-                    {gnChanging && (
-                        <div
-                            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
-                            onClick={() => SetGnChanging(false)}
-                        />
-                    )}
-                    {gnChanging && (
-                        <div
-                            className={`glass-card absolute left-1/2 top-1/2 md:top-1/3 w-[300px] h-[180px] md:w-[300px] md:h-[180px]
-    -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-50
-    ${gnEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                        >
-                            <label className="block text-sm mb-3 ml-[9vw] md:ml-[2vw] font-bold">Change New Guild Name</label>
+                    {/* ==================================
+                        MEMBERS SECTION
+                    ================================== */}
 
-                            <input
-                                type="text"
-                                value={newGuildName}
-                                className="w-full h-10 resize-none overflow-y-auto overflow-x-hidden
-  bg-transparent border border-gray-600 rounded-md p-3 text-gray-200
-  focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                                onChange={(e) => { SetNewGuildName(e.target.value) }}
-                            />
+                    <section className="space-y-5">
 
-                            <button
-                                className="mt-6 px-3 py-1 bg-indigo-900 bg-opacity-30 rounded-full text-sm ml-[11vw] md:ml-[3vw] cursor-pointer"
-                                onClick={changeGuildName}
-                            >
-                                Change
-                            </button>
-                            <button
-                                className="px-3 py-1 bg-gray-700 rounded-full text-sm ml-3 cursor-pointer"
-                                onClick={() => SetGnChanging(false)}
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    )}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 
-                    {lcChanging && (
-                        <div
-                            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
-                            onClick={() => SetLcChanging(false)}
-                        />
-                    )}
-                    {lcChanging && (
-                        <div
-                            className={`glass-card absolute left-1/2 top-1/2 md:top-1/4 w-[300px] h-[150px] md:w-[400px] md:h-[150px]
-    -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-50
-    ${lcEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                        >
-                            <label className="block text-sm mb-3 ml-3 md:ml-[4vw]">Are You Sure You want to leave ?</label>
+                            <div>
+                                <h2 className="text-2xl font-bold flex items-center gap-3">
+                                    <i className="fas fa-users text-violet-500"></i>
+                                    Guild Members
+                                </h2>
 
-                            <button
-                                className="mt-6 px-3 py-1 bg-indigo-900 bg-opacity-30 rounded-full text-sm ml-[10vw] md:ml-[5vw] cursor-pointer"
-                                onClick={leaveGuild}
-                            >
-                                Change
-                            </button>
-                            <button
-                                className="px-3 py-1 bg-gray-700 rounded-full text-sm ml-3 cursor-pointer"
-                                onClick={() => SetLcChanging(false)}
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    )}
-
-                    {dpChanging && (
-                        <div
-                            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-60"
-                            onClick={() => SetDpChanging(false)}
-                        />
-                    )}
-
-                    {dpChanging && (
-                        <div
-                            className={`glass-card fixed left-3/5 top-1/2 w-[300px] md:w-[350px] h-[160px]
-    -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-70
-    ${dpEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <label className="block text-sm md:text-lg mb-3 ml-[14vw] md:ml-[4vw] font-bold">Change Guild Logo</label>
-
-                            <input
-                                type="file"
-                                onChange={(e) => setFile(e.target.files[0])}
-                                className="block ml-[2vw] w-full text-sm text-gray-300
-      file:mr-4 file:py-2 file:px-4
-      file:rounded-full file:border-0
-      file:text-sm file:bg-indigo-900 file:bg-opacity-30
-      cursor-pointer"
-                            />
-
-                            <div className="flex gap-5 mt-3 ml-[13vw] md:ml-[5vw]">
-                                <button
-                                    className="px-2 py-1 bg-indigo-600 rounded-xl text-sm cursor-pointer"
-                                    onClick={changeGuildLogo}
-                                >
-                                    Change
-                                </button>
-
-                                <button
-                                    className="px-2 py-1 bg-gray-600 rounded-xl text-sm cursor-pointer"
-                                    onClick={() => {
-                                        setFile(null);   // optional reset
-                                        SetDpChanging(false);
-                                    }}
-                                >
-                                    Cancel
-                                </button>
+                                <p className="text-sm text-gray-500 mt-1">
+                                    Meet the players in your community.
+                                </p>
                             </div>
+
+                            <span className="text-sm text-gray-400 px-3 py-2 rounded-lg bg-white/5 border border-white/10 w-fit">
+                                {members.length} Total Members
+                            </span>
+
                         </div>
-                    )}
 
-                    {rcChanging && (
-                        <div
-                            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
-                            onClick={() => SetRcChanging(false)}
-                        />
-                    )}
-                    {rcChanging && (
-                        <div
-                            className={`glass-card absolute left-1/2 top-1/2 md:top-1/4 w-[300px] h-[150px] md:w-[400px] md:h-[150px]
-    -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-50
-    ${rcEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                        >
-                            <label className="block text-sm mb-3 ml-3 md:ml-[4vw]">Are You Sure You want to remove ?</label>
+                        {/* MEMBER MANAGEMENT ACTIONS */}
 
-                            <button
-                                className="mt-6 px-3 py-1 bg-indigo-900 bg-opacity-30 rounded-full text-sm ml-[10vw] md:ml-[6vw] cursor-pointer"
-                                onClick={Remove}
-                            >
-                                Remove
-                            </button>
-                            <button
-                                className="px-3 py-1 bg-gray-700 rounded-full text-sm ml-3 cursor-pointer"
-                                onClick={() => SetRcChanging(false)}
-                            >
-                                Cancel
-                            </button>
+                        <div className="flex flex-wrap gap-3">
+
+                            {!isCreator && (
+                                <button
+                                    onClick={() => openModal("leave")}
+                                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 text-sm transition-all"
+                                >
+                                    <i className="fas fa-right-from-bracket"></i>
+                                    Leave Guild
+                                </button>
+                            )}
+
+                            {canManageGuild && (
+                                <button
+                                    onClick={() => openModal("add")}
+                                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600/10 hover:bg-violet-600/20 border border-violet-500/20 text-violet-400 text-sm transition-all"
+                                >
+                                    <i className="fas fa-user-plus"></i>
+                                    Add Members
+                                </button>
+                            )}
+
+                            {isCreator && (
+                                <button
+                                    onClick={() => openModal("admins")}
+                                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 text-blue-400 text-sm transition-all"
+                                >
+                                    <i className="fas fa-shield-halved"></i>
+                                    Manage Admins
+                                </button>
+                            )}
+
                         </div>
-                    )}
 
-                    {rfChanging && (
-                        <div
-                            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
-                            onClick={() => SetRfChanging(false)}
-                        />
-                    )}
+                        {/* MEMBER CARDS */}
 
-                    {rfChanging && (
-                        <div
-                            className={`glass-card fixed left-1/2 md:left-3/5 top-1/2 w-[300px] h-fit md:w-[480px] md:h-fit
-                        -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-50 ml-[9vw] md:ml-0
-                        ${rfEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <label className="block text-lg mb-3 font-bold ml-[11vw] md:ml-[9vw]">Add New Members</label>
+                        {members.length > 0 ? (
 
-                            {remainingFriends.map((e) => (
-                                <div key={e._id} className="glass-card px-1 py-1 h-fit md:p-1 mb-3 relative">
-                                    <div className="pulse-halo" />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
 
-                                    <div className="flex flex-row justify-between p-1 border-t border-gray-800 mt-auto" data-id="6nvqvu9o">
-                                        <div className="flex items-center" data-id="6sfs4kmk">
-                                            <div
-                                                className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center"
-                                                data-id="deqha12s"
-                                            >
-                                                <img src={e.avatar || sampleLogo} alt='profile' onError={(e) => (e.target.src = sampleLogo)} className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center" />
-                                                {/* <i className="fas fa-user text-lg" data-id="osuzp04r" /> */}
+                                {members.map(member => {
+
+                                    const memberIsCreator =
+                                        creatorId.toString() === member._id.toString();
+
+                                    const memberIsAdmin = admins.some(
+                                        admin =>
+                                            (admin._id || admin).toString() ===
+                                            member._id.toString()
+                                    );
+
+                                    return (
+                                        <div
+                                            key={member._id}
+                                            className="glass-card p-4 hover:border-violet-500/40 transition-all duration-300"
+                                        >
+
+                                            <div className="flex items-center gap-3">
+
+                                                <div className="w-16 h-16 shrink-0 rounded-full overflow-hidden border border-violet-500/40 shadow-md bg-[#1a1a1a]">
+                                                    <img
+                                                        src={getAvatar(member) || sampleLogo}
+                                                        alt={member.userName}
+                                                        onError={(event) => {
+                                                            event.currentTarget.onerror = null;
+                                                            event.currentTarget.src = sampleLogo;
+                                                        }}
+                                                        className="w-full h-full object-cover object-center"
+                                                        loading="lazy"
+                                                    />
+                                                </div>
+
+                                                <div className="flex-1 min-w-0">
+
+                                                    <p className="font-semibold text-white truncate">
+                                                        {member.userName}
+                                                    </p>
+
+                                                    <div className="flex flex-wrap gap-1.5 mt-1">
+
+                                                        {memberIsCreator && (
+                                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">
+                                                                Creator
+                                                            </span>
+                                                        )}
+
+                                                        {!memberIsCreator && memberIsAdmin && (
+                                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                                                Admin
+                                                            </span>
+                                                        )}
+
+                                                        {!memberIsCreator && !memberIsAdmin && (
+                                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-gray-400 border border-white/10">
+                                                                Member
+                                                            </span>
+                                                        )}
+
+                                                    </div>
+
+                                                    <button
+                                                        onClick={() => navigate(`/userProfile/${member._id}`)}
+                                                        className="text-xs text-violet-400 hover:text-violet-300 mt-2"
+                                                    >
+                                                        View Profile
+                                                        <i className="fas fa-arrow-up-right-from-square ml-1 text-[9px]"></i>
+                                                    </button>
+
+                                                </div>
+
                                             </div>
-                                            <div className="ml-3" data-id="tqtbhjaj">
-                                                <p className="font-medium" data-id="xs8iq1ac">
-                                                    {e.userName}
-                                                </p>
-                                            </div>
+
+                                            {/* REMOVE MEMBER */}
+
+                                            {isCreator && !memberIsCreator && (
+                                                <div className="mt-4 pt-3 border-t border-white/10 flex justify-end">
+
+                                                    <button
+                                                        onClick={() => editRemove(member._id)}
+                                                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-red-400 hover:bg-red-500/10 transition-all"
+                                                    >
+                                                        <i className="fas fa-user-minus"></i>
+                                                        Remove Member
+                                                    </button>
+
+                                                </div>
+                                            )}
+
                                         </div>
+                                    );
+                                })}
 
-                                        <input
-                                            type="checkbox"
-                                            className="h-4 w-4 rounded bg-gray-800 border-gray-700 text-indigo-600"
-                                            onChange={() => handleSelect(e._id)}
-                                        />
-                                    </div>
-                                </div>
-                            ))}
+                            </div>
 
-                            <button
-                                className="mt-4 px-3 py-1 bg-indigo-900 bg-opacity-30 rounded-full text-sm cursor-pointer ml-[14vw] md:ml-[9vw] cursor-pointer"
-                                onClick={addMembers}
-                            >
-                                Add
-                            </button>
+                        ) : (
 
-                            <button
-                                className="px-3 py-1 bg-gray-700 rounded-full text-sm ml-3 cursor-pointer"
-                                onClick={() => SetRfChanging(false)}
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    )}
+                            <div className="glass-card p-10 text-center">
+                                <i className="fas fa-users text-4xl text-gray-600 mb-4"></i>
+                                <h3 className="text-lg font-semibold text-gray-300">
+                                    No members found
+                                </h3>
+                            </div>
 
-                    {adminChanging && (
-                        <div
-                            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
-                            onClick={() => SetAdminChanging(false)}
-                        />
-                    )}
+                        )}
 
-                    {adminChanging && (
-                        <div
-                            className={`glass-card fixed left-1/2 md:left-3/5 top-1/2 w-[300px] h-fit md:w-[480px] md:h-fit
-                        -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-50 ml-[9vw] md:ml-0
-                        ${adminEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <label className="block text-lg mb-3 font-bold ml-[14vw] md:ml-[9vw]">Make Admins</label>
-
-                            {newAdminOptions.map((e) => (
-                                <div key={e._id} className="glass-card px-1 py-1 h-fit md:p-1 mb-3 relative">
-                                    <div className="pulse-halo" />
-
-                                    <div className="flex flex-row justify-between p-1 border-t border-gray-800 mt-auto" data-id="6nvqvu9o">
-                                        <div className="flex items-center" data-id="6sfs4kmk">
-                                            <div
-                                                className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center"
-                                                data-id="deqha12s"
-                                            >
-                                                <img src={e.avatar?.url || sampleLogo} alt='profile' onError={(e) => (e.target.src = sampleLogo)} className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center" />
-                                                {/* <i className="fas fa-user text-lg" data-id="osuzp04r" /> */}
-                                            </div>
-                                            <div className="ml-3" data-id="tqtbhjaj">
-                                                <p className="font-medium" data-id="xs8iq1ac">
-                                                    {e.userName}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        <input
-                                            type="checkbox"
-                                            className="h-4 w-4 rounded bg-gray-800 border-gray-700 text-indigo-600"
-                                            onChange={() => handleSelect2(e._id)}
-                                        />
-                                    </div>
-                                </div>
-                            ))}
-
-                            <button
-                                className="mt-4 px-3 py-1 bg-indigo-900 bg-opacity-30 rounded-full text-sm cursor-pointer ml-[14vw] md:ml-[9vw]"
-                                onClick={makeAdmins}
-                            >
-                                Make
-                            </button>
-
-                            <button
-                                className="px-3 py-1 bg-gray-700 rounded-full text-sm ml-3 cursor-pointer"
-                                onClick={() => SetAdminChanging(false)}
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    )}
-
+                    </section>
 
                 </div>
-            </div >
-        </>
-    )
-}
+            </main>
 
-export default guildUi
+            {/* ==================================
+                MANAGEMENT MODALS
+            ================================== */}
+
+            {activeModal && (
+
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+                    onClick={closeModal}
+                >
+
+                    <div
+                        className="glass-card w-full max-w-lg p-5 md:p-6 max-h-[85vh] flex flex-col"
+                        onClick={e => e.stopPropagation()}
+                    >
+
+                        {/* MODAL HEADER */}
+
+                        <div className="flex items-center justify-between mb-5">
+
+                            <div>
+                                <h3 className="text-xl font-bold text-white">
+
+                                    {activeModal === "name" && "Change Guild Name"}
+                                    {activeModal === "logo" && "Update Guild Logo"}
+                                    {activeModal === "leave" && "Leave Guild"}
+                                    {activeModal === "remove" && "Remove Member"}
+                                    {activeModal === "add" && "Add Members"}
+                                    {activeModal === "admins" && "Manage Administrators"}
+
+                                </h3>
+
+                                <p className="text-xs text-gray-500 mt-1">
+
+                                    {activeModal === "name" && "Choose a new identity for your guild."}
+                                    {activeModal === "logo" && "Upload a new guild profile image."}
+                                    {activeModal === "leave" && "Confirm your decision."}
+                                    {activeModal === "remove" && "Remove this player from your guild."}
+                                    {activeModal === "add" && "Invite friends to your community."}
+                                    {activeModal === "admins" && "Promote members to administrators."}
+
+                                </p>
+                            </div>
+
+                            <button
+                                onClick={closeModal}
+                                disabled={actionLoading}
+                                className="text-gray-500 hover:text-white text-xl"
+                            >
+                                <i className="fas fa-times"></i>
+                            </button>
+
+                        </div>
+
+                        {/* CHANGE NAME */}
+
+                        {activeModal === "name" && (
+                            <div className="space-y-4">
+
+                                <label className="text-sm text-gray-400">
+                                    New Guild Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    value={newGuildName}
+                                    onChange={e => setNewGuildName(e.target.value)}
+                                    placeholder="Enter guild name..."
+                                    className="guild-modal-input"
+                                    maxLength={50}
+                                />
+
+                                <div className="flex justify-end gap-3 pt-3">
+
+                                    <button
+                                        onClick={closeModal}
+                                        disabled={actionLoading}
+                                        className="px-4 py-2 rounded-lg bg-white/5 text-gray-300 text-sm"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        onClick={changeGuildName}
+                                        disabled={!newGuildName.trim() || actionLoading}
+                                        className="px-5 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 disabled:opacity-40 text-white text-sm"
+                                    >
+                                        {actionLoading ? "Saving..." : "Save Changes"}
+                                    </button>
+
+                                </div>
+                            </div>
+                        )}
+
+                        {/* CHANGE LOGO */}
+
+                        {activeModal === "logo" && (
+                            <div className="space-y-5">
+
+                                <div className="flex flex-col items-center gap-4 p-5 border border-dashed border-white/20 rounded-xl bg-black/20">
+
+                                    <img
+                                        src={
+                                            file
+                                                ? URL.createObjectURL(file)
+                                                : guildLogo || guildSampleLogo
+                                        }
+                                        alt="Guild preview"
+                                        className="w-28 h-28 rounded-2xl object-cover border border-violet-500/30"
+                                    />
+
+                                    <label className="cursor-pointer px-4 py-2 rounded-lg bg-violet-700/20 border border-violet-500/30 text-violet-300 text-sm">
+                                        <i className="fas fa-upload mr-2"></i>
+                                        Choose Image
+
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={e => setFile(e.target.files?.[0] || null)}
+                                        />
+                                    </label>
+
+                                    <p className="text-xs text-gray-500 break-all text-center">
+                                        {file?.name || "No image selected"}
+                                    </p>
+
+                                </div>
+
+                                <div className="flex justify-end gap-3">
+
+                                    <button
+                                        onClick={closeModal}
+                                        disabled={actionLoading}
+                                        className="px-4 py-2 rounded-lg bg-white/5 text-gray-300 text-sm"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        onClick={changeGuildLogo}
+                                        disabled={!file || actionLoading}
+                                        className="px-5 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 disabled:opacity-40 text-white text-sm"
+                                    >
+                                        {actionLoading ? "Uploading..." : "Update Logo"}
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        )}
+
+                        {/* LEAVE GUILD */}
+
+                        {activeModal === "leave" && (
+                            <div className="text-center py-3">
+
+                                <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-4">
+                                    <i className="fas fa-right-from-bracket text-red-400 text-2xl"></i>
+                                </div>
+
+                                <p className="text-gray-300">
+                                    Are you sure you want to leave
+                                    <span className="text-white font-semibold">
+                                        {" "}{guildName}
+                                    </span>?
+                                </p>
+
+                                <p className="text-sm text-gray-500 mt-2">
+                                    You will lose access to this guild and its chat.
+                                </p>
+
+                                <div className="flex justify-center gap-3 mt-7">
+
+                                    <button
+                                        onClick={closeModal}
+                                        disabled={actionLoading}
+                                        className="px-5 py-2 rounded-lg bg-white/5 text-gray-300 text-sm"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        onClick={leaveGuild}
+                                        disabled={actionLoading}
+                                        className="px-5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm"
+                                    >
+                                        {actionLoading ? "Leaving..." : "Leave Guild"}
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        )}
+
+                        {/* REMOVE MEMBER */}
+
+                        {activeModal === "remove" && (
+                            <div className="text-center py-3">
+
+                                <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <img
+                                        src={members.find(m => m._id === removeId)?.avatar || sampleLogo}
+                                        alt="profile"
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = sampleLogo;
+                                        }}
+                                        className="w-full h-full object-cover"
+                                    />
+                                </div>
+
+                                <p className="text-gray-300">
+                                    Remove
+                                    <span className="text-white font-semibold">
+                                        {" "}
+                                        {members.find(m => m._id === removeId)?.userName}
+                                    </span>
+                                    {" "}from this guild?
+                                </p>
+
+                                <div className="flex justify-center gap-3 mt-7">
+
+                                    <button
+                                        onClick={closeModal}
+                                        disabled={actionLoading}
+                                        className="px-5 py-2 rounded-lg bg-white/5 text-gray-300 text-sm"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        onClick={removeMember}
+                                        disabled={actionLoading}
+                                        className="px-5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm"
+                                    >
+                                        {actionLoading ? "Removing..." : "Remove Member"}
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        )}
+
+                        {/* ADD MEMBERS */}
+
+                        {activeModal === "add" && (
+                            <>
+
+                                <div className="flex items-center justify-between mb-3">
+
+                                    <span className="text-sm text-gray-400">
+                                        Available Friends
+                                    </span>
+
+                                    <span className="text-xs text-violet-300 bg-violet-500/10 px-3 py-1 rounded-full">
+                                        {selectedFriends.length} Selected
+                                    </span>
+
+                                </div>
+
+                                <div className="flex-1 min-h-0 overflow-y-auto guild-scrollbar space-y-2">
+
+                                    {remainingFriends.length > 0 ? (
+
+                                        remainingFriends.map(friend => (
+
+                                            <label
+                                                key={friend._id}
+                                                className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${selectedFriends.includes(friend._id)
+                                                    ? "bg-violet-500/10 border-violet-500/50"
+                                                    : "bg-white/[0.02] border-white/10 hover:bg-white/5"
+                                                    }`}
+                                            >
+
+                                                <div className="flex items-center gap-3 min-w-0">
+
+                                                    <img
+                                                        src={getAvatar(friend)}
+                                                        alt={friend.userName}
+                                                        onError={handleImageError}
+                                                        className="w-11 h-11 rounded-full object-cover shrink-0"
+                                                    />
+
+                                                    <span className="text-sm font-medium truncate">
+                                                        {friend.userName}
+                                                    </span>
+
+                                                </div>
+
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedFriends.includes(friend._id)}
+                                                    onChange={() => handleSelect(friend._id)}
+                                                    className="w-4 h-4 accent-violet-600 shrink-0"
+                                                />
+
+                                            </label>
+
+                                        ))
+
+                                    ) : (
+
+                                        <div className="py-12 text-center">
+                                            <i className="fas fa-user-group text-3xl text-gray-600 mb-3"></i>
+                                            <p className="text-gray-300 font-medium">
+                                                No friends available
+                                            </p>
+                                            <p className="text-sm text-gray-500 mt-1">
+                                                All your friends are already in this guild.
+                                            </p>
+                                        </div>
+
+                                    )}
+
+                                </div>
+
+                                <div className="flex justify-end gap-3 pt-4 mt-4 border-t border-white/10">
+
+                                    <button
+                                        onClick={closeModal}
+                                        disabled={actionLoading}
+                                        className="px-4 py-2 rounded-lg bg-white/5 text-gray-300 text-sm"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        onClick={addMembers}
+                                        disabled={selectedFriends.length === 0 || actionLoading}
+                                        className="px-5 py-2 rounded-lg bg-violet-700 hover:bg-violet-600 disabled:opacity-40 text-white text-sm"
+                                    >
+                                        {actionLoading ? "Adding..." : `Add Selected (${selectedFriends.length})`}
+                                    </button>
+
+                                </div>
+
+                            </>
+                        )}
+
+                        {/* MANAGE ADMINS */}
+
+                        {activeModal === "admins" && (
+                            <>
+
+                                <div className="flex items-center justify-between mb-3">
+
+                                    <span className="text-sm text-gray-400">
+                                        Eligible Members
+                                    </span>
+
+                                    <span className="text-xs text-blue-300 bg-blue-500/10 px-3 py-1 rounded-full">
+                                        {selectedAdmins.length} Selected
+                                    </span>
+
+                                </div>
+
+                                <div className="flex-1 min-h-0 overflow-y-auto guild-scrollbar space-y-2">
+
+                                    {newAdminOptions.length > 0 ? (
+
+                                        newAdminOptions.map(member => (
+
+                                            <label
+                                                key={member._id}
+                                                className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${selectedAdmins.includes(member._id)
+                                                    ? "bg-blue-500/10 border-blue-500/50"
+                                                    : "bg-white/[0.02] border-white/10 hover:bg-white/5"
+                                                    }`}
+                                            >
+
+                                                <div className="flex items-center gap-3 min-w-0">
+
+                                                    <img
+                                                        src={getAvatar(member)}
+                                                        alt={member.userName}
+                                                        onError={handleImageError}
+                                                        className="w-11 h-11 rounded-full object-cover shrink-0"
+                                                    />
+
+                                                    <div className="min-w-0">
+                                                        <p className="text-sm font-medium truncate">
+                                                            {member.userName}
+                                                        </p>
+                                                        <p className="text-xs text-gray-500">
+                                                            Guild Member
+                                                        </p>
+                                                    </div>
+
+                                                </div>
+
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedAdmins.includes(member._id)}
+                                                    onChange={() => handleSelectAdmin(member._id)}
+                                                    className="w-4 h-4 accent-blue-500 shrink-0"
+                                                />
+
+                                            </label>
+
+                                        ))
+
+                                    ) : (
+
+                                        <div className="py-12 text-center">
+                                            <i className="fas fa-shield-halved text-3xl text-gray-600 mb-3"></i>
+                                            <p className="text-gray-300 font-medium">
+                                                No eligible members
+                                            </p>
+                                            <p className="text-sm text-gray-500 mt-1">
+                                                All members are already administrators.
+                                            </p>
+                                        </div>
+
+                                    )}
+
+                                </div>
+
+                                <div className="flex justify-end gap-3 pt-4 mt-4 border-t border-white/10">
+
+                                    <button
+                                        onClick={closeModal}
+                                        disabled={actionLoading}
+                                        className="px-4 py-2 rounded-lg bg-white/5 text-gray-300 text-sm"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        onClick={makeAdmins}
+                                        disabled={selectedAdmins.length === 0 || actionLoading}
+                                        className="px-5 py-2 rounded-lg bg-blue-700 hover:bg-blue-600 disabled:opacity-40 text-white text-sm"
+                                    >
+                                        {actionLoading ? "Updating..." : `Promote Selected (${selectedAdmins.length})`}
+                                    </button>
+
+                                </div>
+
+                            </>
+                        )}
+
+                    </div>
+                </div>
+            )}
+
+        </>
+    );
+};
+
+export default guildUi;

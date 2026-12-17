@@ -134,12 +134,15 @@ const chatUI = () => {
                                 className="flex flex-row items-center"
                                 data-id="vwb4k5cm"
                             >
-                                <div
-                                    className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center mb-4 md:mb-0 md:mr-6"
-                                    data-id="rnj2motw"
-                                >
-                                    <img src={e.avatar || sampleLogo} alt='profile' className='w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-indigo-700 to-purple-700 flex items-center justify-center md:mb-0 md:mr-6 md:ml-6' />
-                                    {/* <i className="fas fa-user text-4xl" data-id="lcz4klut" /> */}
+                                <div className="w-24 h-24 md:w-32 md:h-32 shrink-0 mb-4 md:mb-0 md:mr-6">
+                                    <img
+                                        src={e.avatar || sampleLogo}
+                                        alt="Profile"
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = sampleLogo;
+                                        }}
+                                        className="w-full h-full rounded-full object-cover border-2 border-black shadow-lg shadow-violet-900/20" />
                                 </div>
                                 <div className="flex flex-col text-left" data-id="m8yiceee">
                                     <div className="flex flex-col mt-7 ml-3">
@@ -222,7 +225,7 @@ const chatUI = () => {
                     <div className="glass-card p-8 text-center mb-8 md:mt-10">
                         <h3 className="text-xl gradient-text mb-2 font-bold">No Conversations yet</h3>
                         <p className="text-gray-400">
-                            Talk with new people and begin conversations effortlessly. 
+                            Talk with new people and begin conversations effortlessly.
                         </p>
                     </div>
                 )}
