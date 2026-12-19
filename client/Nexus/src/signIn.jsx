@@ -6,7 +6,7 @@ const signIn = () => {
 
   const [email, SetEmail] = useState("")
   const [password, SetPassword] = useState("")
-  const [showPass,SetShowPass] = useState(false)
+  const [showPass, SetShowPass] = useState(false)
   const [notification, SetNotification] = useState("")
   const navigate = useNavigate()
 
@@ -158,7 +158,7 @@ const signIn = () => {
               </label>
               <div className="relative">
                 <input
-                  type="password"
+                  type={showPass ? "text" : "password"}
                   id="password"
                   name="password"
                   value={password}
