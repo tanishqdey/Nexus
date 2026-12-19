@@ -66,6 +66,7 @@ const Sidebar = ({ myId, myUserName, avatarUrl, sampleLogo }) => {
 
                 <NavLink
                     to="/searchUser"
+                    end
                     className={({ isActive }) =>
                         `nav-item flex items-center p-3 rounded-lg transition-all duration-200 ${isActive ? "active" : ""}`
                     }

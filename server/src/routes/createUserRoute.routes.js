@@ -11,7 +11,7 @@ router.post("/user", async (req, res) => {
   try {
     const { email } = req.body ;
     const { userData } = req.body ;
-    const alreadyUserEmail = await User.findOne(email);
+    const alreadyUserEmail = await User.findOne({email});
 
     if(alreadyUserEmail){
       return res

@@ -59,7 +59,7 @@ const mainProfile = () => {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
-                    Authorization : `Bearer ${token}`
+                    Authorization: `Bearer ${token}`
                 },
                 body: JSON.stringify(userData)
             })
@@ -118,7 +118,7 @@ const mainProfile = () => {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Authorization : `Bearer ${token}`
+                Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({
                 updatedAbout: updatedAbout
@@ -442,10 +442,7 @@ const mainProfile = () => {
                             className="text-xl font-bold mb-4 flex items-center"
                             data-id="9tyqwe1v"
                         >
-                            <i
-                                className="fas fa-info-circle mr-2 gradient-text"
-                                data-id="wi2jd255"
-                            />
+                            <i className="fas fa-circle-info mr-2 gradient-text"></i>
                             About
                         </h2>
                         <p className="text-gray-300 mb-6" id="profile-bio" data-id="krhm2c2s">
@@ -518,45 +515,105 @@ const mainProfile = () => {
                         </div>
                     )}
 
-                    {/* BACKDROP BLUR */}
+
+                    {/* PROFILE PICTURE MODAL */}
                     {dpChanging && (
                         <div
-                            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
+                            className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-md"
                             onClick={() => SetDpChanging(false)}
                         />
                     )}
 
                     {dpChanging && (
-                        <div
-                            className={`glass-card absolute left-1/2 top-1/4 w-[480px] h-[160px]
-    -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-50
-    ${DpEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                        >
-                            <label className="block text-sm mb-3">Choose New DP</label>
+                        <div className={`fixed inset-0 z-[70] flex items-center justify-center p-4
+        transition-all duration-300
+        ${DpEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}>
 
-                            <input
-                                type="file"
-                                onChange={(e) => setFile(e.target.files[0])}
-                                className="block w-full text-sm text-gray-300
-      file:mr-4 file:py-2 file:px-4
-      file:rounded-full file:border-0
-      file:text-sm file:bg-indigo-900 file:bg-opacity-30
-      cursor-pointer"
-                            />
+                            <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="w-full max-w-md rounded-2xl border border-white/10
+            bg-[#141417] shadow-2xl shadow-black/50 p-6 md:p-7">
 
-                            <button
-                                type='button'
-                                className="mt-6 px-3 py-1 bg-indigo-900 bg-opacity-30 rounded-full text-sm ml-[5vw]"
-                                onClick={updateDP}
-                            >
-                                Update Profile Picture
-                            </button>
-                            <button
-                                className="px-3 py-1 bg-gray-700 rounded-full text-sm ml-3"
-                                onClick={() => SetDpChanging(false)}
-                            >
-                                Cancel
-                            </button>
+                                {/* Header */}
+                                <div className="flex items-center gap-3 mb-6">
+                                    <div className="h-11 w-11 rounded-xl bg-purple-600/15
+                    border border-purple-500/20 flex items-center justify-center">
+                                        <i className="fas fa-camera text-purple-400 text-lg"></i>
+                                    </div>
+
+                                    <div>
+                                        <h2 className="text-lg font-semibold text-white">
+                                            Update Profile Picture
+                                        </h2>
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            Choose a new image for your NEXUS profile.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Upload Area */}
+                                <div className="border border-dashed border-white/15
+                hover:border-purple-500/50 rounded-xl p-6
+                bg-[#0c0c0f] transition-all duration-200">
+
+                                    <div className="flex flex-col items-center text-center gap-3">
+
+                                        <div className="h-14 w-14 rounded-full
+                        bg-purple-600/10 border border-purple-500/20
+                        flex items-center justify-center">
+                                            <i className="fas fa-cloud-arrow-up
+                            text-purple-400 text-xl"></i>
+                                        </div>
+
+                                        <div>
+                                            <p className="text-sm font-medium text-gray-200">
+                                                Upload your profile image
+                                            </p>
+                                            <p className="text-xs text-gray-500 mt-1">
+                                                Select an image from your device
+                                            </p>
+                                        </div>
+
+                                        <input
+                                            type="file"
+                                            onChange={(e) => setFile(e.target.files[0])}
+                                            className="block w-full text-xs text-gray-400
+                        file:mr-3 file:px-4 file:py-2.5
+                        file:rounded-lg file:border-0
+                        file:bg-purple-600/15 file:text-purple-300
+                        file:font-medium file:cursor-pointer
+                        hover:file:bg-purple-600/25
+                        file:transition-all cursor-pointer"
+                                        />
+
+                                    </div>
+                                </div>
+
+                                {/* Footer */}
+                                <div className="flex items-center justify-end gap-3 mt-7">
+
+                                    <button
+                                        className="px-5 py-2.5 rounded-xl text-sm font-medium
+                    text-gray-400 bg-white/5 hover:bg-white/10
+                    hover:text-white transition-all"
+                                        onClick={() => SetDpChanging(false)}
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        className="px-5 py-2.5 rounded-xl text-sm font-semibold
+                    bg-purple-600 hover:bg-purple-500 text-white
+                    shadow-lg shadow-purple-900/20 transition-all"
+                                        onClick={updateDP}
+                                    >
+                                        <i className="fas fa-upload mr-2"></i>
+                                        Update Picture
+                                    </button>
+
+                                </div>
+
+                            </div>
                         </div>
                     )}
 
@@ -568,10 +625,7 @@ const mainProfile = () => {
                                 className="text-xl font-bold mb-1 flex items-center"
                                 data-id="9tyqwe1v"
                             >
-                                <i
-                                    className="fas fa-info-circle mr-2 gradient-text"
-                                    data-id="wi2jd255"
-                                />
+                                <i className="fas fa-tags mr-2 gradient-text"></i>
                                 Tags
                             </h2>
                             <button className='border border-black rounded-2xl bg-green-900 py-1 px-3 text-sm mt-3 ml-6 mb-4 cursor-pointer' onClick={createTag}>Create Tag</button>
@@ -585,42 +639,85 @@ const mainProfile = () => {
                         </div>
                     </div>
 
-                    {/* BACKDROP BLUR */}
+                    {/* TAG MODAL */}
                     {tagsChanging && (
                         <div
-                            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
+                            className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-md"
                             onClick={() => SetTagsChanging(false)}
                         />
                     )}
+
                     {tagsChanging && (
-                        <div
-                            className={`glass-card absolute left-1/2 top-1/6 w-[300px] h-[200px] md:top-1/4 md:w-[480px] md:h-[280px]
-    -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-50
-    ${tagsEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                        >
-                            <label className="block text-sm mb-3">Create New Tag</label>
+                        <div className={`fixed inset-0 z-[70] flex items-center justify-center p-4
+        transition-all duration-300
+        ${tagsEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}>
 
-                            <textarea
-                                type="text"
-                                value={newTag}
-                                className="w-full h-32 resize-none overflow-y-auto overflow-x-hidden
-  bg-transparent border border-gray-600 rounded-md p-3 text-gray-200
-  focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                                onChange={(e) => { SetNewTag(e.target.value) }}
-                            />
+                            <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="w-full max-w-md rounded-2xl border border-white/10
+            bg-[#141417] shadow-2xl shadow-black/50 p-6 md:p-7">
 
-                            <button
-                                className="mt-6 px-3 py-1 bg-indigo-900 bg-opacity-30 rounded-full text-sm ml-[5vw]"
-                                onClick={addingNewTag}
-                            >
-                                Add New Tag
-                            </button>
-                            <button
-                                className="px-3 py-1 bg-gray-700 rounded-full text-sm ml-3"
-                                onClick={() => SetTagsChanging(false)}
-                            >
-                                Cancel
-                            </button>
+                                {/* Header */}
+                                <div className="flex items-start gap-3 mb-6">
+                                    <div className="h-11 w-11 rounded-xl bg-purple-600/15
+                    border border-purple-500/20 flex items-center justify-center">
+                                        <i className="fas fa-tags text-purple-400 text-lg"></i>
+                                    </div>
+
+                                    <div>
+                                        <h2 className="text-lg font-semibold text-white">
+                                            Create New Tag
+                                        </h2>
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            Add a tag that represents your gaming identity.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Input */}
+                                <label className="block text-sm font-medium text-gray-300 mb-2">
+                                    Tag name
+                                </label>
+
+                                <textarea
+                                    type="text"
+                                    value={newTag}
+                                    placeholder="e.g. Competitive Player, Short-Gunner..."
+                                    className="w-full h-28 resize-none rounded-xl
+                bg-[#0c0c0f] border border-white/10
+                p-4 text-sm text-gray-200 placeholder:text-gray-600
+                outline-none transition-all duration-200
+                focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/10"
+                                    onChange={(e) => { SetNewTag(e.target.value) }}
+                                />
+
+                                <p className="text-xs text-gray-600 mt-2">
+                                    Choose something that describes your personality or playstyle.
+                                </p>
+
+                                {/* Actions */}
+                                <div className="flex items-center justify-end gap-3 mt-7">
+                                    <button
+                                        className="px-5 py-2.5 rounded-xl text-sm font-medium
+                    text-gray-400 bg-white/5 hover:bg-white/10
+                    hover:text-white transition-all"
+                                        onClick={() => SetTagsChanging(false)}
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        className="px-5 py-2.5 rounded-xl text-sm font-semibold
+                    bg-purple-600 hover:bg-purple-500 text-white
+                    shadow-lg shadow-purple-900/20 transition-all"
+                                        onClick={addingNewTag}
+                                    >
+                                        <i className="fas fa-plus mr-2"></i>
+                                        Add Tag
+                                    </button>
+                                </div>
+
+                            </div>
                         </div>
                     )}
 
@@ -632,10 +729,7 @@ const mainProfile = () => {
                                 className="text-xl font-bold mb-1 flex items-center"
                                 data-id="9tyqwe1v"
                             >
-                                <i
-                                    className="fas fa-info-circle mr-2 gradient-text"
-                                    data-id="wi2jd255"
-                                />
+                                <i className="fas fa-gamepad mr-2 gradient-text"></i>
                                 Games Played
                             </h2>
                             <button className='border border-black rounded-2xl bg-green-900 py-1 px-3 text-sm mt-3 ml-6 mb-4 cursor-pointer' onClick={GamesList}>Select Games</button>
@@ -654,62 +748,137 @@ const mainProfile = () => {
                         </div>
                     </div>
 
-                    {/* BACKDROP BLUR */}
+                    {/* GAMES MODAL */}
                     {glChanging && (
                         <div
-                            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
+                            className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-md"
                             onClick={() => SetGlChanging(false)}
                         />
                     )}
+
                     {glChanging && (
-                        <div
-                            className={`glass-card absolute left-1/2 top-1/3 w-[300px] h-[45vh] md:top-1/4 md:w-[60vw] md:h-[55vh]
-    -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-50
-    ${glEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                        >
-                            <label className="block text-sm mb-4 ml-7">Select Games You Played</label>
+                        <div className={`fixed inset-0 z-[70] flex items-center justify-center p-3 md:p-6
+        transition-all duration-300
+        ${glEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}>
 
                             <div
-                                value={games}
-                                className="w-full h-[30vh] resize-none overflow-y-auto overflow-x-hidden
-  bg-transparent border border-gray-600 rounded-md p-3 text-gray-200
-  focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                                onChange={(e) => { SetGames(e.target.value) }}
-                            >
-                                <div className='flex flex-wrap gap-3'>
-                                    {games.map(e => {
-                                        const isSelected = selectedGames.includes(e.gameId)
-                                        return (
+                                onClick={(e) => e.stopPropagation()}
+                                className="w-full max-w-5xl max-h-[90vh] flex flex-col
+            rounded-2xl border border-white/10 bg-[#141417]
+            shadow-2xl shadow-black/50 overflow-hidden">
 
-                                            <div key={e.gameId} onClick={() => toggleGame(e.gameId)} className={`flex w-[90px] h-[75px] md:h-[70px] md:w-[80px] flex-col cursor-pointer rounded-xl items-center justify-center transition-all duration-200 ease-in-out border-2
-          ${isSelected ? "border-cyan-300 bg-cyan-600 shadow-lg shadow-cyan-500/40 scale-105" : "border-transparent hover:border-gray-500 hover:scale-105"}`}>
-                                                <img src={e.gameLogoUrl} alt={e.gameName} className="w-[20vw] h-[13vh] md:h-[8vh] md:w-[10vw] object-contain mb-2 hover:scale-110" />
-                                                {/* <p className='text-xs text-gray-200 text-center'>{e.gameName}</p> */}
-                                            </div>
+                                {/* Header */}
+                                <div className="px-5 py-5 md:px-7 border-b border-white/10
+                flex items-center justify-between gap-4">
 
-                                        )
-                                    })}
+                                    <div className="flex items-center gap-3">
+                                        <div className="h-11 w-11 rounded-xl bg-purple-600/15
+                        border border-purple-500/20 flex items-center justify-center">
+                                            <i className="fas fa-gamepad text-purple-400 text-lg"></i>
+                                        </div>
+
+                                        <div>
+                                            <h2 className="text-lg font-semibold text-white">
+                                                Your Games
+                                            </h2>
+                                            <p className="text-xs text-gray-500 mt-1">
+                                                Select the games you currently play.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="text-xs text-gray-500 hidden sm:block">
+                                        Click to select or deselect
+                                    </div>
                                 </div>
+
+                                {/* Game Grid */}
+                                <div
+                                    value={games}
+                                    onChange={(e) => { SetGames(e.target.value) }}
+                                    className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6
+                custom-scrollbar"
+                                >
+                                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 md:gap-4">
+
+                                        {games.map(e => {
+                                            const isSelected = selectedGames.includes(e.gameId)
+
+                                            return (
+                                                <div
+                                                    key={e.gameId}
+                                                    onClick={() => toggleGame(e.gameId)}
+                                                    className={`group relative aspect-square rounded-xl
+                                border cursor-pointer flex flex-col items-center
+                                justify-center gap-2 p-2 transition-all duration-200
+                                ${isSelected
+                                                            ? "border-purple-500 bg-purple-600/15 shadow-md shadow-purple-900/20"
+                                                            : "border-white/5 bg-[#1b1b20] hover:border-white/20 hover:bg-[#222228]"
+                                                        }`}
+                                                >
+
+                                                    {/* Selection Indicator */}
+                                                    {isSelected && (
+                                                        <div className="absolute top-2 right-2
+                                        h-5 w-5 rounded-full bg-purple-600
+                                        flex items-center justify-center">
+                                                            <i className="fas fa-check text-white text-[10px]"></i>
+                                                        </div>
+                                                    )}
+
+                                                    <img
+                                                        src={e.gameLogoUrl}
+                                                        alt={e.gameName}
+                                                        className="w-12 h-12 md:w-14 md:h-14
+                                    object-contain transition-transform duration-200
+                                    group-hover:scale-105"
+                                                    />
+
+                                                    <p className="text-[10px] md:text-xs text-gray-300
+                                    text-center leading-tight line-clamp-2">
+                                                        {e.gameName}
+                                                    </p>
+
+                                                </div>
+                                            )
+                                        })}
+
+                                    </div>
+                                </div>
+
+                                {/* Footer */}
+                                <div className="px-5 py-4 md:px-7 border-t border-white/10
+                flex items-center justify-between gap-3">
+
+                                    <p className="text-xs text-gray-500">
+                                        {selectedGames.length} games selected
+                                    </p>
+
+                                    <div className="flex gap-3">
+                                        <button
+                                            className="px-5 py-2.5 rounded-xl text-sm font-medium
+                        text-gray-400 bg-white/5 hover:bg-white/10
+                        hover:text-white transition-all"
+                                            onClick={() => SetGlChanging(false)}
+                                        >
+                                            Cancel
+                                        </button>
+
+                                        <button
+                                            className="px-6 py-2.5 rounded-xl text-sm font-semibold
+                        bg-purple-600 hover:bg-purple-500 text-white
+                        shadow-lg shadow-purple-900/20 transition-all"
+                                            onClick={savingGames}
+                                        >
+                                            <i className="fas fa-check mr-2"></i>
+                                            Save Games
+                                        </button>
+                                    </div>
+                                </div>
+
                             </div>
-
-                            <button
-                                className="mt-6 px-3 py-1 bg-indigo-900 bg-opacity-30 rounded-full text-sm ml-[12vw] md:ml-[23vw]"
-                                onClick={savingGames}
-                            >
-                                Save
-                            </button>
-                            <button
-                                className="px-3 py-1 bg-gray-700 rounded-full text-sm ml-3"
-                                onClick={() => SetGlChanging(false)}
-                            >
-                                Cancel
-                            </button>
                         </div>
-
                     )}
-
-                    {/* BACKDROP BLUR */}
-
 
                 </div>
                 {/* Gamer Description */}
@@ -719,6 +888,7 @@ const mainProfile = () => {
                             className="text-xl font-bold mb-1 flex items-center"
                             data-id="9tyqwe1v"
                         >
+                            <i className="fas fa-user-pen mr-2 gradient-text"></i>
                             Description
                         </h2>
                         <button className='border border-black rounded-2xl bg-green-900 py-1 px-3 text-xs md:text-sm mt-3 ml-6 mb-4 cursor-pointer' onClick={editDesc}>Edit Description</button>
@@ -726,46 +896,92 @@ const mainProfile = () => {
                     <h3 className='text-xs opacity-50 mb-6'>What Makes You A Unique Gamer ?</h3>
                     <div className="text-sm whitespace-pre-line">{description}</div>
                 </div>
-                {/* BACKDROP BLUR */}
+                {/* DESCRIPTION MODAL */}
                 {descChanging && (
                     <div
-                        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
+                        className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-md"
                         onClick={() => SetDescChanging(false)}
                     />
                 )}
+
                 {descChanging && (
-                    <div
-                        className={`glass-card absolute left-1/2 top-1/2 w-[300px] h-[50vh] md:w-[480px] md:h-[70vh]
-    -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-50
-    ${descEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                    >
-                        <label className="block text-sm mb-3">Write New Description</label>
+                    <div className={`fixed inset-0 z-[70] flex items-center justify-center p-4
+        transition-all duration-300
+        ${descEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}>
 
-                        <textarea
-                            type="text"
-                            value={updatedDescription}
-                            className="w-full h-[30vh] md:h-[50vh] resize-none overflow-y-auto overflow-x-hidden
-  bg-transparent border border-gray-600 rounded-md p-3 text-gray-200
-  focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                            onChange={(e) => { SetUpdatedDescription(e.target.value) }}
-                        />
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-full max-w-2xl rounded-2xl border border-white/10
+            bg-[#141417] shadow-2xl shadow-black/50 p-5 md:p-7">
 
-                        <button
-                            className="mt-6 px-3 py-1 bg-indigo-900 bg-opacity-30 rounded-full text-sm md:ml-[5vw]"
-                            onClick={updateDesc}
-                        >
-                            Update Description
-                        </button>
-                        <button
-                            className="px-3 py-1 bg-gray-700 rounded-full text-sm ml-3"
-                            onClick={() => SetDescChanging(false)}
-                        >
-                            Cancel
-                        </button>
+                            {/* Header */}
+                            <div className="flex items-center gap-3 mb-6">
+
+                                <div className="h-11 w-11 rounded-xl bg-purple-600/15
+                    border border-purple-500/20 flex items-center justify-center">
+                                    <i className="fas fa-user-edit text-purple-400 text-lg"></i>
+                                </div>
+
+                                <div>
+                                    <h2 className="text-lg font-semibold text-white">
+                                        Edit Your Description
+                                    </h2>
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        Tell the community what makes you unique.
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            {/* Text Area */}
+                            <div className="mb-5">
+
+                                <label className="block text-sm font-medium text-gray-300 mb-2">
+                                    About your gaming personality
+                                </label>
+
+                                <textarea
+                                    type="text"
+                                    value={updatedDescription}
+                                    placeholder="Tell others about your gaming experience, favourite genres, achievements, playstyle..."
+                                    className="w-full h-64 md:h-72 resize-none rounded-xl
+                    bg-[#0c0c0f] border border-white/10
+                    p-4 text-sm leading-relaxed text-gray-200
+                    placeholder:text-gray-600
+                    outline-none transition-all duration-200
+                    focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/10"
+                                    onChange={(e) => { SetUpdatedDescription(e.target.value) }}
+                                />
+
+                            </div>
+
+                            {/* Footer */}
+                            <div className="flex items-center justify-end gap-3">
+
+                                <button
+                                    className="px-5 py-2.5 rounded-xl text-sm font-medium
+                    text-gray-400 bg-white/5 hover:bg-white/10
+                    hover:text-white transition-all"
+                                    onClick={() => SetDescChanging(false)}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    className="px-5 py-2.5 rounded-xl text-sm font-semibold
+                    bg-purple-600 hover:bg-purple-500 text-white
+                    shadow-lg shadow-purple-900/20 transition-all"
+                                    onClick={updateDesc}
+                                >
+                                    <i className="fas fa-save mr-2"></i>
+                                    Update Description
+                                </button>
+
+                            </div>
+
+                        </div>
                     </div>
                 )}
-
-                {/* BACKDROP BLUR */}
 
 
                 {/* Gamer Achievements */}
@@ -775,6 +991,7 @@ const mainProfile = () => {
                             className="text-xl font-bold mb-1 flex items-center"
                             data-id="9tyqwe1v"
                         >
+                            <i className="fas fa-trophy mr-2 gradient-text"></i>
                             Achievements
                         </h2>
                         <button className='border border-black rounded-2xl bg-green-900 py-1 px-3 text-xs md:text-sm mt-3 ml-2 md:ml-6 mb-4 cursor-pointer' onClick={editAch}>Edit Achievements</button>
@@ -782,48 +999,92 @@ const mainProfile = () => {
                     <h3 className='text-sm opacity-50 mb-6'>What Have You Achieved As A Gamer ?</h3>
                     <div className="text-sm whitespace-pre-line">{achievements}</div>
                 </div>
-                {/* BACKDROP BLUR */}
+                {/* DESCRIPTION MODAL */}
                 {achChanging && (
                     <div
-                        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
+                        className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-md"
                         onClick={() => SetAchChanging(false)}
                     />
                 )}
+
                 {achChanging && (
-                    <div
-                        className={`glass-card absolute left-1/2 top-3/4 w-[300px] h-[50vh] md:w-[480px] md:h-[70vh]
-    -translate-x-1/2 -translate-y-1/2 p-6 transition-all duration-300 z-50
-    ${achEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}
-                    >
-                        <label className="block text-sm mb-3">Write New Achievements</label>
+                    <div className={`fixed inset-0 z-[70] flex items-center justify-center p-4
+        transition-all duration-300
+        ${achEdit ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}`}>
 
-                        <textarea
-                            type="text"
-                            value={updatedAchievements}
-                            className="w-full h-[30vh] md:h-[50vh] resize-none overflow-y-auto overflow-x-hidden
-  bg-transparent border border-gray-600 rounded-md p-3 text-gray-200
-  focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                            onChange={(e) => { SetUpdatedAchievements(e.target.value) }}
-                        />
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-full max-w-2xl rounded-2xl border border-white/10
+            bg-[#141417] shadow-2xl shadow-black/50 p-5 md:p-7">
 
-                        <button
-                            className="mt-6 px-3 py-1 bg-indigo-900 bg-opacity-30 rounded-full text-xs md:text-sm md:ml-[5vw]"
-                            onClick={updateAch}
-                        >
-                            Update Achievements
-                        </button>
-                        <button
-                            className="px-3 py-1 bg-gray-700 rounded-full text-sm ml-3"
-                            onClick={() => SetAchChanging(false)}
-                        >
-                            Cancel
-                        </button>
+                            {/* Header */}
+                            <div className="flex items-center gap-3 mb-6">
+
+                                <div className="h-11 w-11 rounded-xl bg-purple-600/15
+                    border border-purple-500/20 flex items-center justify-center">
+                                    <i className="fas fa-trophy text-purple-400 text-lg"></i>
+                                </div>
+
+                                <div>
+                                    <h2 className="text-lg font-semibold text-white">
+                                        Edit Your Achievements
+                                    </h2>
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        Tell the community what have you achieved .
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            {/* Text Area */}
+                            <div className="mb-5">
+
+                                <label className="block text-sm font-medium text-gray-300 mb-2">
+                                    About your gaming achievements
+                                </label>
+
+                                <textarea
+                                    type="text"
+                                    value={updatedAchievements}
+                                    placeholder="Tell others about your gaming achievements, ranks, competitive leagues ...."
+                                    className="w-full h-64 md:h-72 resize-none rounded-xl
+                    bg-[#0c0c0f] border border-white/10
+                    p-4 text-sm leading-relaxed text-gray-200
+                    placeholder:text-gray-600
+                    outline-none transition-all duration-200
+                    focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/10"
+                                    onChange={(e) => { SetUpdatedAchievements(e.target.value) }}
+                                />
+
+                            </div>
+
+                            {/* Footer */}
+                            <div className="flex items-center justify-end gap-3">
+
+                                <button
+                                    className="px-5 py-2.5 rounded-xl text-sm font-medium
+                    text-gray-400 bg-white/5 hover:bg-white/10
+                    hover:text-white transition-all"
+                                    onClick={() => SetAchChanging(false)}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    className="px-5 py-2.5 rounded-xl text-sm font-semibold
+                    bg-purple-600 hover:bg-purple-500 text-white
+                    shadow-lg shadow-purple-900/20 transition-all"
+                                    onClick={updateAch}
+                                >
+                                    <i className="fas fa-save mr-2"></i>
+                                    Update Achievements
+                                </button>
+
+                            </div>
+
+                        </div>
                     </div>
                 )}
-
-                {/* BACKDROP BLUR */}
-
-
             </div>
         </>
 

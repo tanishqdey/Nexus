@@ -19,16 +19,25 @@ router.post("/username", verifyJWT, async (req, res) => {
                 $search: {
                     index: "username_autocomplete",
                     autocomplete: {
-                        query: searchedUsername,
-                        path: "userName",
-                        fuzzy: { maxEdits: 1 }
+                        query: searchedUsername.trim(),
+                        path: "userName"
                     }
                 }
             },
             {
                 $match: {
-                    _id: { $ne: currentUserId }   // exclude yourself
+                    _id: { $ne: currentUserId }
                 }
+            },
+            {
+                $project: {
+                    userName: 1,
+                    fullName: 1,
+                    avatar: 1
+                }
+            },
+            {
+                $limit: 10
             }
         ])
 
